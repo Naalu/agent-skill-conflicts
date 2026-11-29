@@ -603,3 +603,26 @@ RQ1 and coverage on the 2,300-repository sample: result (2026-11-18, src/rq1_est
 Correction (2026-11-18) to the result entry of the same date: the unavailable share per stratum is 8 to 10%
 (31 of 300, 40 of 400, 81 of 800, 65 of 800 = 10.3, 10.0, 10.1, 8.1%), not "9 to 11% in every stratum". No estimate
 is affected.
+
+Decision (2026-11-28): RQ2 is not run for the course presentation (Dec 3) or the course paper (Dec 9). Both report
+the RQ2 instrument and its calibration (kappa 0.61 on 180 pairs) and state that a prevalence estimate needs skill
+lists rebuilt from git trees. Whether RQ2 is added before the MSR submission is decided with the advisor after Dec 9.
+
+Validation agreement script (2026-11-28; written and tested on synthetic labels before the real label files were
+compared; coder B had finished, coder A had not started)
+- src/validation_agreement.py implements the validation amendments of 2026-11-02 and 2026-11-17. Definitions fixed
+  here, before the first run:
+  - Kappa: Cohen's kappa over the three labels (project, collection, other), with a 95% bootstrap interval
+    (2,000 resamples of repositories, seed 20261008), for all 200, for repositories whose material carries a DeepL
+    translation and those whose material does not (data/private/validation/material_languages.csv), and for sids 51
+    to 200.
+  - The rule as used in the working set excludes a repository when its predicted class is collection or
+    undetermined (rules a-Gao, a-extension, b and c). The fallback rule is collection only (Gao keywords and the
+    fence). Precision and recall are reported for both rules and both classes, weighted by the sampling weights,
+    plus the share labelled collection per predicted class and band, unweighted. Repositories labelled other are
+    left out of precision and recall and counted.
+  - Reference labels: the coders' label where they agree; where they disagree, a label settled together after both
+    files exist, recorded in labelling/validation-200/resolved.csv. Before resolution the script also reports
+    agreed labels only and each coder separately, as bounds.
+  - The pre-registered decision uses the full rule's collection precision against the resolved reference labels:
+    below 0.80, the headline P2 falls back to the Gao keywords and the fence.

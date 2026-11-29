@@ -58,7 +58,14 @@ agent skills, coding agents, mining software repositories, dataset quality, code
 \label{sec:results}
 \input{sections/results}
 \subsection{RQ2: Competing skills}
-\todo{RESULT NEEDED: RQ2 on about 300 pairs, if run.}
+\label{sec:rq2}
+We report the RQ2 instrument and its reliability, not yet a prevalence estimate. On the 180 calibration pairs the two
+coders reached Cohen's $\kappa = 0.61$ (95\% CI 0.49 to 0.72), just above the threshold set in advance; agreement was
+higher on translated pairs (0.68) than on English pairs (0.58). Of the 33 disagreements on competing versus not
+competing, 27 fell into two families, stages of one workflow and one tool applied to two targets, and the codebook now
+has a rule with a worked request for each. Estimating how often skills compete needs catalogs rebuilt from git trees,
+because the dataset's catalogs hold about half of their files (Section~\ref{sec:coverage}); we leave it to future
+work.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -66,7 +73,8 @@ On GitHub, about one project repository in nine mirrors a skill across agent dir
 third of those give two agents different copies of it. In the dataset, mirroring looks about a third rarer,
 while the share of mirrored names that diverge is about the same. The gap therefore matters most for questions about
 how common something is within repositories (how many directories, how many skills in one list, whether a repository
-mirrors at all) and least for rates among the files the dataset does hold. \todo{RQ2: one sentence on what competition adds, or that it is future work.}
+mirrors at all) and least for rates among the files the dataset does hold. For RQ2, the labels are reliable enough to
+measure competition, but the measurement needs the same rebuilt catalogs.
 
 \textbf{For users of GitSkills.} A study that counts within repositories, such as catalog sizes, mirroring or
 competing skills in one list, should measure its sample from git trees at the snapshot, as we did, or apply the
