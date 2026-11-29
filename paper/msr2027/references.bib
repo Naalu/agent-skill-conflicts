@@ -1,6 +1,7 @@
 % Built 2026-11-18 from docs/references.md (the annotated list behind the Checkpoint 2 report) with the keys used in
 % the co-author draft, plus github-search (opened 2026-11-18). Full re-verification happens at the audit stage.
-% Entries marked "et al." in the source list carry only the first author: complete them before submission.
+% Audit 2026-11-28: arXiv entries checked against the arXiv API; classic entries against Crossref; MetaTool and
+% ToolLLM author lists completed from arXiv (both ICLR 2024).
 
 @misc{agentskillsspec, author = {{Agent Skills}}, title = {Agent Skills specification and authoring guides}, year = {2026},
   howpublished = {\url{https://agentskills.io/specification}}, note = {Accessed 8 Oct. 2026}}
@@ -17,10 +18,12 @@
 @misc{gitskills, author = {Destefanis, G. and Graziotin, D. and Vaccargiu, M. and Ortu, M.},
   title = {{GitSkills}: A dataset of agent skills on {GitHub}}, year = {2026},
   howpublished = {arXiv:2608.10906 (v3, 11 Sep. 2026); Zenodo DOI 10.5281/zenodo.21875637}}
+@misc{github-ratelimit, author = {{GitHub}}, title = {Rate limits for the {REST API}}, year = {2026},
+  howpublished = {\url{https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api}}, note = {Accessed 28 Nov. 2026}}
 @misc{github-search, author = {{GitHub}}, title = {{REST API} endpoints for search}, year = {2026},
   howpublished = {\url{https://docs.github.com/en/rest/search/search}}, note = {Accessed 18 Nov. 2026}}
 
-@misc{li2026singleagent, author = {Li, X.}, title = {When single-agent with skills replace multi-agent systems and when they fail},
+@misc{li2026singleagent, author = {Li, Xiaoxiao}, title = {When single-agent with skills replace multi-agent systems and when they fail},
   year = {2026}, howpublished = {arXiv:2601.04748}}
 @misc{chen2026scaling, author = {Chen, C. and Yu, Q. and Gu, Y. and Huang, Z. and Li, H. and Liu, H. and Liu, S. and Liu, J. and Peng, D. and Wang, J. and Yan, Z. and Meng, F. and Qin, E. and Che, C. and Hu, M.},
   title = {The scaling laws of skills in {LLM} agent systems}, year = {2026}, howpublished = {arXiv:2605.16508}}
@@ -34,10 +37,10 @@
   title = {One skill too many: How co-installed skills conflict in coding agents}, year = {2026}, howpublished = {arXiv:2610.11647}}
 @misc{razmara2026takeover, author = {Razmara, P. and Azizi, S. and Aryashad, A.},
   title = {One skill takes over: Clashing agent skills and a one-file fix}, year = {2026}, howpublished = {arXiv:2610.25064}}
-@inproceedings{huang2024metatool, author = {Huang, Y. and others},
-  title = {{MetaTool} benchmark for large language models: Deciding whether to use tools and which to use}, booktitle = {Proc. ICLR}, year = {2024}}
-@inproceedings{qin2024toolllm, author = {Qin, Y. and others},
-  title = {{ToolLLM}: Facilitating large language models to master 16000+ real-world {APIs}}, booktitle = {Proc. ICLR}, year = {2024}}
+@inproceedings{huang2024metatool, author = {Huang, Y. and Shi, J. and Li, Y. and Fan, C. and Wu, S. and Zhang, Q. and Liu, Y. and Zhou, P. and Wan, Y. and Gong, N. Z. and Sun, L.},
+  title = {{MetaTool} benchmark for large language models: Deciding whether to use tools and which to use}, booktitle = {Proc. ICLR}, year = {2024}, note = {arXiv:2310.03128}}
+@inproceedings{qin2024toolllm, author = {Qin, Y. and Liang, S. and Ye, Y. and Zhu, K. and Yan, L. and Lu, Y. and Lin, Y. and Cong, X. and Tang, X. and Qian, B. and Zhao, S. and Hong, L. and Tian, R. and Xie, R. and Zhou, J. and Gerstein, M. and Li, D. and Liu, Z. and Sun, M.},
+  title = {{ToolLLM}: Facilitating large language models to master 16000+ real-world {APIs}}, booktitle = {Proc. ICLR}, year = {2024}, note = {arXiv:2307.16789}}
 
 @misc{zhu2026latent, author = {Zhu, J. and Zhang, L. and Guo, W. and Liu, Y.},
   title = {Latent reuse in agent skills: Multi-modal clone detection at ecosystem scale}, year = {2026}, howpublished = {arXiv:2603.22447}}

@@ -34,7 +34,7 @@ The missing rows can be rebuilt from the same trees we used to measure the gap. 
 snapshot commit lists every \texttt{SKILL.md} with its blob SHA. A row whose SHA the dataset already stores needs no
 download, and a new SHA is fetched once from the snapshot commit. We ran it on one repository, where it
 recovered the two rows the dataset lacked. For all 282,200 repositories it would take about 565,000 REST calls, or
-under five days with one token at 5,000 calls an hour. It cannot recover repositories the search never returned. For
+under five days with one token at 5,000 calls an hour~\cite{github-ratelimit}. It cannot recover repositories the search never returned. For
 future collection, a second partition key once a size range is full, such as the agent directory in the path, would
 remove the cause.
 

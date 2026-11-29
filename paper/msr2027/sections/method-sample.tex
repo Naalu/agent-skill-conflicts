@@ -12,7 +12,17 @@ two or more names (48,746), with two or more agent directories (9,721), and repo
 drew 400, 800, 800 and 300 repositories from these strata by simple random sampling (2,300 in all; seed 20261008).
 P2 excludes skill collections: repositories whose name or description matches a list of collection keywords, whose
 number of distinct skill names lies above the Tukey upper fence of the per-repository distribution, or that have no
-detected language, no skill in \texttt{.claude/skills} and two or more skills. The keyword list and the fence follow Gao et al.~\cite{gao2026registry}; the language rule is ours. P3, used only as a check, further reduces each group of
+detected language, no skill in \texttt{.claude/skills} and two or more skills. The keyword list and the fence follow Gao et al.~\cite{gao2026registry}; the language rule is ours.
+Two coders checked the rule on 200 repositories, stratified by predicted class and skill count (seed 20261008), labelling
+each as a project, a collection or other from its README and file list at the snapshot, with non-English text read
+through one shared DeepL translation. They agreed with Cohen's $\kappa = $\todo{K} (95\% CI \todo{L} to \todo{U}).
+Against their agreed labels, weighted by the sampling design, the rule's precision for collections was \todo{P} and its
+recall \todo{R}, \todo{OUTCOME}.
+% OUTCOME, fixed in the run log before the comparison; keep the one that applies:
+%   precision >= 0.80: "above the 0.80 we required in advance, so P2 keeps all three rules"
+%   precision <  0.80: "below the 0.80 we required in advance, so P2 keeps only the keyword and fence rules, and every
+%                       P2 estimate below is computed over that population"
+% Values come from src/validation_agreement.py after resolved.csv exists. P3, used only as a check, further reduces each group of
 near-forks and templates in P2 to one repository (identical sets of skill hashes, or a Jaccard similarity of at least
 0.8 with five or more shared hashes).
 
