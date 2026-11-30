@@ -6,24 +6,28 @@
 
 To see what the dataset misses, we compared it with the repositories it was mined from, as they stood when it was
 mined. The frame was every non-fork repository with a valid skill under a root agent directory
-(P1, 120,926 repositories). We split P1 into four strata by what the dataset shows for each repository: project
-repositories (P2, defined below) with one agent directory and one skill name (46,715), with one agent directory and
-two or more names (48,746), with two or more agent directories (9,721), and repositories outside P2 (15,744). We
+(P1, 120,926 repositories). We split P1 into four strata by what the dataset shows for each repository: repositories
+that our planned project rule keeps with one agent directory and one skill name (46,715), with one agent directory and
+two or more names (48,746), with two or more agent directories (9,721), and the rest (15,744). We
 drew 400, 800, 800 and 300 repositories from these strata by simple random sampling (2,300 in all; seed 20261008).
-P2 excludes skill collections: repositories whose name or description matches a list of collection keywords, whose
-number of distinct skill names lies above the Tukey upper fence of the per-repository distribution, or that have no
-detected language, no skill in \texttt{.claude/skills} and two or more skills. The keyword list and the fence follow Gao et al.~\cite{gao2026registry}; the language rule is ours.
+The planned rule excluded skill collections: repositories whose name or description matches a list of collection
+keywords, whose number of distinct skill names lies above the Tukey upper fence of the per-repository distribution, or
+that have no detected language, no skill in \texttt{.claude/skills} and two or more skills. The keyword list and the
+fence follow Gao et al.~\cite{gao2026registry}; we added further keywords, a ``skills'' affix in the name, and the
+language rule.
 Two coders checked the rule on 200 repositories, stratified by predicted class and skill count (seed 20261008), labelling
 each as a project, a collection or other from its README and file list at the snapshot, with non-English text read
-through one shared DeepL translation. They agreed with Cohen's $\kappa = $\todo{K} (95\% CI \todo{L} to \todo{U}).
-Against their agreed labels, weighted by the sampling design, the rule's precision for collections was \todo{P} and its
-recall \todo{R}, \todo{OUTCOME}.
-% OUTCOME, fixed in the run log before the comparison; keep the one that applies:
-%   precision >= 0.80: "above the 0.80 we required in advance, so P2 keeps all three rules"
-%   precision <  0.80: "below the 0.80 we required in advance, so P2 keeps only the keyword and fence rules, and every
-%                       P2 estimate below is computed over that population"
-% Values come from src/validation_agreement.py after resolved.csv exists. P3, used only as a check, further reduces each group of
-near-forks and templates in P2 to one repository (identical sets of skill hashes, or a Jaccard similarity of at least
+through one shared DeepL translation. They agreed with Cohen's $\kappa = 0.64$ (95\% CI 0.52 to 0.75).
+Against their labels, with the 30 disagreements settled together and the sample weighted by its design, the rule's
+precision for collections was 0.22 and its recall 0.27, below the 0.80 we required in advance. As planned, P2 therefore
+keeps only Gao et al.'s keywords and the fence (108,845 repositories), and every P2 estimate below is computed over it;
+the 3,663 repositories it adds lie in the fourth stratum and carry its weight. This rule finds collections no better
+(precision 0.18, recall 0.17), because both rules flag many projects as collections, but by the coders' labels 90\% of
+the repositories in P2 are projects and P2 holds 90\% of the projects.
+% Values: src/validation_agreement.py with resolved.csv (run log, 2026-11-30). 12 repositories labelled other are left
+% out of precision and recall.
+P3, used only as a check, further reduces each group of near-forks and templates kept by the planned rule to one
+repository (identical sets of skill hashes, or a Jaccard similarity of at least
 0.8 with five or more shared hashes).
 
 For each sampled repository we took the last commit on the default branch before the end of the dataset's mining

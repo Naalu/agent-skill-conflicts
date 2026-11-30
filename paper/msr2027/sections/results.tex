@@ -4,15 +4,15 @@
 \subsection{The dataset holds about half the skill files of project repositories}
 \label{sec:coverage}
 
-In project repositories, GitSkills holds 54.2\% of the root skill files that were present throughout the mining
-window (95\% CI 51.2 to 57.5; Table~\ref{tab:estimates}), and half of these repositories (49.9\%) are complete.
+In project repositories, GitSkills holds 54.3\% of the root skill files that were present throughout the mining
+window (95\% CI 51.3 to 57.5; Table~\ref{tab:estimates}), and half of these repositories (50.1\%) are complete.
 Across all repositories the estimate is 62.6\% (54.0 to 67.7). That interval is wide and asymmetric because five very
 large repositories outside P2 carry 44\% of the weighted files; the project-repository figure does not depend on
 them. The loss is not confined to large repositories: in the sample, repositories that the dataset shows with a
 single skill hold 905 root skill files present throughout, of which the dataset has 424.
 
 The missing files are mostly content the dataset does not hold. Identical copies of a file the dataset already has
-for the same repository make up 7.0\% of missing files in project repositories (5.2 to 9.3) and 10.1\% overall
+for the same repository make up 6.9\% of missing files in project repositories (5.1 to 9.1) and 10.1\% overall
 (4.0 to 20.2). A rule that dropped repeated files would remove only identical copies, so it cannot account for most of
 the gap.
 
@@ -48,16 +48,16 @@ remove the cause.
 \toprule
 \textit{Coverage, files present throughout} & \multicolumn{2}{r}{P2 (projects)} & P1 (all) \\
 \midrule
-Files held by the dataset & \multicolumn{2}{r}{54.2 (51.2--57.5)} & 62.6 (54.0--67.7) \\
-Repositories complete & \multicolumn{2}{r}{49.9 (47.3--52.7)} & 46.3 (43.8--48.8) \\
-Missing files that are identical copies & \multicolumn{2}{r}{7.0 (5.2--9.3)} & 10.1 (4.0--20.2) \\
+Files held by the dataset & \multicolumn{2}{r}{54.3 (51.3--57.5)} & 62.6 (54.0--67.7) \\
+Repositories complete & \multicolumn{2}{r}{50.1 (47.5--52.8)} & 46.3 (43.8--48.8) \\
+Missing files that are identical copies & \multicolumn{2}{r}{6.9 (5.1--9.1)} & 10.1 (4.0--20.2) \\
 \midrule
 \textit{RQ1, project repositories (P2)} & Tree & Dataset & Difference \\
 \midrule
-Two or more agent directories & 14.7 & 9.4 & $+$5.3 (3.9--6.7) \\
-A mirrored name & 11.0 & 7.0 & $+$4.0 (2.9--5.2) \\
-\quad of those, a diverged name & 38.1 & 32.3 & $+$5.8 (0.4--11.8) \\
-Mirrored names that diverged & 23.5 & 24.7 & $-$1.2 ($-$5.9--3.3) \\
+Two or more agent directories & 14.3 & 9.2 & $+$5.2 (3.9--6.5) \\
+A mirrored name & 10.7 & 6.8 & $+$3.9 (2.8--5.1) \\
+\quad of those, a diverged name & 38.3 & 32.1 & $+$6.2 (0.8--12.1) \\
+Mirrored names that diverged & 23.5 & 24.6 & $-$1.1 ($-$5.8--3.4) \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -65,12 +65,14 @@ Mirrored names that diverged & 23.5 & 24.7 & $-$1.2 ($-$5.9--3.3) \\
 \subsection{RQ1: The dataset undercounts mirroring but not its drift rate}
 \label{sec:rq1}
 
-Measured from the trees, 11.0\% of project repositories keep the same skill name in two or more agent directories;
-38.1\% of those hold at least one diverged copy, and 23.5\% of mirrored names have diverged (Table~\ref{tab:estimates}).
-Measured from the dataset, the same repositories look less mirrored: 9.4\% instead of 14.7\% have two or more agent
-directories, and 7.0\% instead of 11.0\% have a mirrored name, so the dataset misses about a third of mirroring
-repositories. The share of mirrored names that diverge is about the same from both (23.5\% against 24.7\%, difference $-1.2$
-points, $-5.9$ to 3.3). Per repository, the share with a diverged copy is somewhat higher from the trees ($+5.8$
-points, 0.4 to 11.8), which is consistent with the trees showing more mirrored names per repository, and so more
-chances for one of them to diverge. Restricting to P3, where near-forks and templates are collapsed, moves every
-difference in the same direction, and dropping the two truncated trees changes no estimate by more than 0.1 points.
+Measured from the trees, 10.7\% of project repositories keep the same skill name in two or more agent directories;
+38.3\% of those hold at least one diverged copy, and 23.5\% of mirrored names have diverged (Table~\ref{tab:estimates}).
+Measured from the dataset, the same repositories look less mirrored: 9.2\% instead of 14.3\% have two or more agent
+directories, and 6.8\% instead of 10.7\% have a mirrored name, so the dataset misses about a third of mirroring
+repositories. The share of mirrored names that diverge is about the same from both (23.5\% against 24.6\%, difference $-1.1$
+points, $-5.8$ to 3.4). Per repository, the share with a diverged copy is somewhat higher from the trees ($+6.2$
+points, 0.8 to 12.1), which is consistent with the trees showing more mirrored names per repository, and so more
+chances for one of them to diverge. The planned rule's population gives every estimate in
+Table~\ref{tab:estimates} within 0.4 points of these. Restricting to P3, where near-forks and templates are collapsed,
+moves every difference in the same direction, and dropping the two truncated trees changes no estimate by more than
+0.1 points.

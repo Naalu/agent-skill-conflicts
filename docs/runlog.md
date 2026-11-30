@@ -655,3 +655,20 @@ Validation result and fallback (2026-11-30)
   skills affix or language-null rule only) lie in the not_p2 stratum and carry that stratum's weight. Measures,
   seed, replicates and intervals are unchanged. The paper's headline P2 figures become this domain's, with the
   full-rule P2 reported beside them. P3 is not rebuilt and remains a check on the full-rule P2.
+
+Validation and fallback results (2026-11-30, after the entry above)
+- Resolved labels (labelling/validation-200/resolved.csv, 30 disagreements settled together; 12 repositories
+  labelled other, left out): full rule, collection precision 0.22, recall 0.27, project precision 0.91, recall
+  0.88; fallback (Gao keywords and fence), collection 0.18 / 0.17, project 0.90 / 0.90. The decision stands. Before
+  resolution, settling every disagreement in the rule's favour would have given the full rule a collection precision
+  of 0.31, so the decision did not depend on resolution.
+- src/rq1_estimate.py with the P2 fallback domain (108,845 repositories; the 3,663 it adds are 74 draws in the
+  not_p2 stratum). Full-rule P2 estimates reproduce the entry of 2026-11-18 exactly. P2 fallback (tree / dataset /
+  difference, 95% intervals): two or more agent directories 0.143 / 0.092 / +0.052 (+0.039 to +0.065); a mirrored
+  name 0.107 / 0.068 / +0.039 (+0.028 to +0.051); of those, a diverged name 0.383 / 0.321 / +0.062 (+0.008 to
+  +0.121); mirrored names that are diverged 0.235 / 0.246 / -0.011 (-0.058 to +0.034); 1,880 repositories, 633 and
+  557 with a mirrored name. Coverage: file coverage 0.543 (0.513 to 0.575), complete 0.501 (0.475 to 0.528),
+  missing files that are identical copies 0.069 (0.051 to 0.091); 1,806 repositories with files present throughout.
+  Every P2 estimate lies within 0.4 points of the full-rule P2. The five repositories carrying 44% of P1's weighted
+  files are outside both P2 populations.
+- The paper's P2 figures now use the fallback domain (abstract, introduction, Section III-B, Section IV, Table II).

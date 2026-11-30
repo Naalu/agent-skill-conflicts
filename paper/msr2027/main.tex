@@ -27,11 +27,11 @@ Agent skills are instruction files that coding agents choose from by name and de
 between repositories and between the directories that different agents read. We set out to measure, on GitSkills
 (July 2026 snapshot, Zenodo 10.5281/zenodo.21875637), how often a repository gives its agents different copies of one
 skill. Before counting, we read a stratified sample of 2,300 repositories from GitHub as they stood when the dataset
-was mined. In project repositories the dataset holds 54.2\% of the skill files present throughout its mining window
-(95\% CI 51.2 to 57.5), and half of these repositories are incomplete. The files are lost during discovery, because
+was mined. In project repositories the dataset holds 54.3\% of the skill files present throughout its mining window
+(95\% CI 51.3 to 57.5), and half of these repositories are incomplete. The files are lost during discovery, because
 one-byte size buckets exceed the 1,000-result cap of code search. Measured on the same repositories, the dataset
-undercounts how often a skill is mirrored across agent directories by about a third (7.0\% against 11.0\% of project
-repositories), but gives about the same share of mirrored names whose copies have diverged (24.7\% against 23.5\%).
+undercounts how often a skill is mirrored across agent directories by about a third (6.8\% against 10.7\% of project
+repositories), but gives about the same share of mirrored names whose copies have diverged (24.6\% against 23.5\%).
 We describe a repair that costs two API calls per repository and say which uses of the dataset need it.
 \end{abstract}
 
