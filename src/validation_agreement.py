@@ -40,7 +40,12 @@ LABELS = ["project", "collection", "other"]
 
 
 def read_coder(path: str) -> pd.Series:
-    d = pd.read_csv(path, dtype={"sid": int})
+    # Excel on Windows saves CSV as Windows-1252 ("don\x92t", "\x85"); only the notes column is affected.
+    try:
+        d = pd.read_csv(path, dtype={"sid": int}, encoding="utf-8")
+    except UnicodeDecodeError:
+        d = pd.read_csv(path, dtype={"sid": int}, encoding="cp1252")
+        print(f"{path}: read as Windows-1252, not UTF-8")
     d["label"] = d["label"].astype(str).str.strip().str.lower()
     bad = d.loc[~d.label.isin(LABELS), "sid"].tolist()
     if bad:
