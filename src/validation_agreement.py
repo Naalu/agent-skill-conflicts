@@ -16,8 +16,9 @@ What it reports:
      20261008): all 200; repositories whose material was translated and those whose material was not; sids 51 to
      200 (coder B saw 1 to 50 in the pilot).
   2. The P2 rule against the labels. The rule excludes a repository as a collection when its predicted class is
-     "collection" or "undetermined" (rules a-Gao, a-extension, b, c); the fallback rule, Gao keywords and the fence
-     only, excludes only "collection". For each rule: precision and recall for the collection and project classes,
+     "collection" or "undetermined" (rules a-Gao, a-extension, b, c); the fallback rule excludes it on the Gao
+     keywords and the fence only (kw_gao or over_fence; the predicted class "collection" also holds the skills
+     affix, which belongs to the extension; run log, 2026-11-30). For each rule: precision and recall for the collection and project classes,
      weighted by the sampling weights, plus the share labelled collection within each predicted class and band,
      unweighted. "other" labels are left out and counted.
      Reference labels: where the coders agree, their label; where they disagree, resolved.csv if present. Without
@@ -113,6 +114,8 @@ def main(base: str = ".") -> None:
     ref = df.a.where(agree)
     if os.path.exists(f"{DIR}/resolved.csv"):
         res = pd.read_csv(f"{DIR}/resolved.csv", dtype={"sid": int}).set_index("sid").label.str.strip().str.lower()
+        if not res.isin(LABELS).all():
+            sys.exit(f"resolved.csv: labels other than {LABELS} at sids {res[~res.isin(LABELS)].index.tolist()[:10]}")
         unresolved = sorted(set(dis.index) - set(res.index))
         if unresolved:
             sys.exit(f"resolved.csv lacks disagreeing sids {unresolved[:20]}")
@@ -120,7 +123,7 @@ def main(base: str = ".") -> None:
         ref_name = "agreed labels, disagreements resolved together"
 
     rules = {"full P2 rule": df.pred.isin(["collection", "undetermined"]),
-             "fallback (Gao keywords and fence)": df.pred.eq("collection")}
+             "fallback (Gao keywords and fence)": df.kw_gao | df.over_fence}
     print(f"\n2. The rule against the labels (weighted by sampling weights; reference: {ref_name})")
     results = {}
     for rname, pc in rules.items():

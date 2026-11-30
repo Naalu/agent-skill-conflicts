@@ -626,3 +626,32 @@ compared; coder B had finished, coder A had not started)
     agreed labels only and each coder separately, as bounds.
   - The pre-registered decision uses the full rule's collection precision against the resolved reference labels:
     below 0.80, the headline P2 falls back to the Gao keywords and the fence.
+
+Validation result and fallback (2026-11-30)
+- First run of src/validation_agreement.py on both coders' files (coder B finished 2026-11-28, coder A 2026-11-30),
+  before any disagreement was settled. Coder B's file was saved as Windows-1252; read_coder now falls back to that
+  encoding. Only the notes column held non-ASCII characters; no label is affected.
+- Kappa over the three labels: all 200, 0.64 (0.52 to 0.75), raw agreement 0.85; translated material (24), 0.83
+  (0.00 to 1.00); English material (176), 0.62 (0.49 to 0.74); sids 51 to 200, 0.61 (0.47 to 0.74). 30
+  disagreements (coder A / coder B): project/collection 16, collection/project 6, project/other 6,
+  other/collection 2.
+- Full P2 rule against agreed labels only (n = 161; 9 labelled other, left out): collection precision 0.18, recall
+  0.24; project precision 0.92, recall 0.89. Against coder A alone, collection 0.18 / 0.25; coder B alone,
+  0.27 / 0.28.
+- Pre-registered decision (Validation, and amendment of 2026-11-02): collection precision is below 0.80, so the
+  headline P2 falls back to rules (a)-Gao and (b). The full-rule P2 is reported as the attempted refinement.
+- Correction to the script entry of 2026-11-28, made before any disagreement is settled and before any fallback
+  estimate is computed: the script's fallback excluded the predicted class "collection", which the amendment of
+  2026-11-02 defines as Gao keyword, skills affix or over the fence. The skills affix is part of our extension of
+  rule (a), so the pre-registered fallback is the Gao keywords and the fence only, as in the working-set column
+  p2_gao_only. The first run's fallback row (collection precision 0.18, recall 0.19; project 0.91 / 0.90) was
+  therefore Gao, affix and fence. The script now computes the fallback as kw_gao or over_fence, and rejects
+  resolved.csv if a label is not project, collection or other.
+- Disagreements are settled by the two coders together from the material, with both labels and both notes visible
+  and the rule's predictions hidden (data/private/validation/disagreements.csv, not committed). The settled labels
+  go to labelling/validation-200/resolved.csv, and the reported precision and recall use them.
+- RQ1 under the fallback: src/rq1_estimate.py gains the domain "P2 fallback", p2_gao_only from
+  data/interim/working_set.parquet joined to the RQ1 sample on repo. Repositories it adds to P2 (extension keyword,
+  skills affix or language-null rule only) lie in the not_p2 stratum and carry that stratum's weight. Measures,
+  seed, replicates and intervals are unchanged. The paper's headline P2 figures become this domain's, with the
+  full-rule P2 reported beside them. P3 is not rebuilt and remains a check on the full-rule P2.
