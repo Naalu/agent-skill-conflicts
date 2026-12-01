@@ -176,17 +176,19 @@ def analyze() -> None:
     ds = load_dataset_rows(per.repo.tolist())
     by_repo = {r: g for r, g in ds.groupby("repo")}
 
-    files, no_size, compared, matched = [], 0, 0, 0
+    files, no_size, compared, matched, gone, gone_files = [], 0, 0, 0, 0, 0
     for row in per.itertuples():
         name = row.repo.replace("/", "__")
         rec = json.load(open(f"{RQ1}/trees/{name}.json"))
         sz_path = f"{SIZES}/{name}.json"
-        if not os.path.exists(sz_path):
-            sys.exit(f"{row.repo}: no sizes; run fetch first")
-        sizes = json.load(open(sz_path))["files"]
         end = root_files(rec["blobs"])
         start = rec.get("start")
         throughout = {p: s for p, s in end.items() if p in root_files(start.get("blobs"))} if start else end
+        if not os.path.exists(sz_path):  # gone since the trees were cached (run log, size test amendment)
+            gone += 1
+            gone_files += len(throughout)
+            continue
+        sizes = json.load(open(sz_path))["files"]
         g = by_repo.get(row.repo)
         ds_paths = dict(zip(g.path, g.file_sha)) if g is not None else {}
         for p, sha in throughout.items():
@@ -206,6 +208,7 @@ def analyze() -> None:
 
     print(f"{len(f):,} root skill files present throughout in {f.i.nunique():,} repositories "
           f"({no_size} without a size from the new tree)")
+    print(f"left out: {gone} repositories no longer on GitHub, holding {gone_files} files present throughout")
     print(f"size check: tree size equals dataset size for {matched:,} of {compared:,} held files "
           f"({matched / compared if compared else float('nan'):.3f})\n")
 

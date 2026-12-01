@@ -720,3 +720,9 @@ sampled file's size is joined to whether the dataset holds it)
 - src/size_test.py: AT_CAP = 900, BELOW_CAP = 500, BANDS as above; sha_size is written as eight parquet parts in
   data/interim/sha_size/. Tested on synthetic data (true missing shares 0.8 at the cap and 0.1 below; recovered
   0.77 and 0.09; one planted size mismatch found) before the real run.
+
+Size test: amendment (2026-11-30, after the fetch and before analyze is run)
+- The fetch read 2,066 of the 2,083 available repositories; 17 returned 404 (deleted or made private since their
+  trees were cached on 2026-11-17). Their files have no size, so they are left out of the size test, and analyze
+  reports how many repositories and files that removes. Weights are not recomputed; the 17 are about 0.8% of the
+  available sample.
