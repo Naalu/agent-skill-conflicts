@@ -10,7 +10,7 @@ Implements docs/runlog.md, "Size test: design" (2026-11-30). Three steps, run in
 
 Outputs:
   data/interim/size_profile.csv           size, occurrences, occurrences_skill_md, contents   (aggregate)
-  data/interim/sha_size.parquet           file_sha, size, sha_ok   (size = UTF-8 length of the content; exact when
+  data/interim/sha_size/part-N.parquet    file_sha, size, sha_ok   (size = UTF-8 length of the content; exact when
                                           sha_ok = 1, because the git blob SHA then verifies the bytes)
   data/private/rq1/sizes/<owner>__<repo>.json
                                           root skill file path -> [blob SHA, size] at the cached snapshot commit
@@ -24,6 +24,7 @@ import os
 import subprocess
 import sys
 import time
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -35,13 +36,15 @@ BASE = "https://huggingface.co/datasets/mvaccargiu/gitskills/resolve/main/data/a
 PARTS = 31
 WORK = "data/interim/size_parts"
 PROFILE = "data/interim/size_profile.csv"
-SHA_SIZE = "data/interim/sha_size.parquet"
+SHA_SIZE = "data/interim/sha_size"   # a folder of parquet parts, read as one table
 RQ1 = "data/private/rq1"
 SIZES = f"{RQ1}/sizes"
 
 # Stage 2 of the design: occurrences per byte size in the dataset. None until written in the run log.
-AT_CAP = None      # a size with at least this many dataset occurrences is "at the cap"
-BELOW_CAP = None   # a size with fewer than this many is "below the cap"; sizes in between are reported apart
+AT_CAP = 900       # a size with at least this many dataset occurrences is "at the cap"
+BELOW_CAP = 500    # a size with fewer than this many is "below the cap"; sizes in between are reported apart
+# Exploratory, fixed with the cut-offs (run log, "Size test: stage 2"): byte-size bands, lower bound inclusive.
+BANDS = [(1, 1000), (1000, 3000), (3000, 3300), (3300, 5000), (5000, 10000), (10000, 10**9)]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -98,7 +101,10 @@ def profile(start: int = 0, end: int = PARTS) -> None:
     sz = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(f"{WORK}/size-*.parquet"))])
     conflicts = sz.groupby("file_sha")["size"].nunique()
     sz = sz.assign(v=sz.sha_ok.eq(1)).sort_values("v", ascending=False).drop_duplicates("file_sha").drop(columns="v")
-    sz.to_parquet(SHA_SIZE, index=False)
+    os.makedirs(SHA_SIZE, exist_ok=True)
+    sz = sz.sort_values("file_sha").reset_index(drop=True)
+    for k, rows in enumerate(np.array_split(np.arange(len(sz)), 8)):  # parts small enough to move around
+        sz.iloc[rows].to_parquet(f"{SHA_SIZE}/part-{k}.parquet", index=False)
     m = occ.merge(sz, on="file_sha", how="left")
     known = m[m["size"].notna()]
     prof = (known.groupby("size").agg(occurrences=("occurrences", "sum"),
@@ -162,6 +168,7 @@ def analyze() -> None:
         sys.exit("AT_CAP and BELOW_CAP are not set; fix them in the run log first (stage 2 of the design)")
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from rq1_estimate import REPLICATES, SEED, load_dataset_rows, replicate_indices, root_files
+    warnings.filterwarnings("ignore", category=RuntimeWarning)  # empty size classes give NaN, reported as such
 
     per = pd.read_csv(f"{RQ1}/per_repo.csv").reset_index(drop=True)
     prof = pd.read_csv(PROFILE).set_index("size").occurrences
@@ -200,7 +207,7 @@ def analyze() -> None:
     print(f"{len(f):,} root skill files present throughout in {f.i.nunique():,} repositories "
           f"({no_size} without a size from the new tree)")
     print(f"size check: tree size equals dataset size for {matched:,} of {compared:,} held files "
-          f"({matched / compared:.3f})\n")
+          f"({matched / compared if compared else float('nan'):.3f})\n")
 
     w = per.weight.to_numpy(float)
     idx = replicate_indices(per, REPLICATES, SEED)
@@ -222,6 +229,16 @@ def analyze() -> None:
         lo, hi = np.nanpercentile(ba - bb, [2.5, 97.5])
         rows.append({"domain": dom, "sizes": "at minus below", "files": np.nan, "share missing": pa_ - pb,
                      "ci_low": lo, "ci_high": hi})
+    for dom, mask in {"P1": np.ones(n, bool), "P2 fallback": per.p2_fallback.to_numpy(bool)}.items():
+        for lo_b, hi_b in BANDS:
+            sub = f[(f["size"] >= lo_b) & (f["size"] < hi_b)]
+            num = np.bincount(sub.i, weights=sub.missing.astype(float), minlength=n) * mask
+            den = np.bincount(sub.i, minlength=n).astype(float) * mask
+            b = (w * num)[idx].sum(axis=1) / (w * den)[idx].sum(axis=1)
+            lo, hi = np.nanpercentile(b, [2.5, 97.5])
+            label = f"{lo_b:,} to {hi_b - 1:,} bytes" if hi_b < 10**9 else f"{lo_b:,} bytes and over"
+            rows.append({"domain": dom, "sizes": label, "files": int(den.sum()),
+                         "share missing": (w * num).sum() / (w * den).sum(), "ci_low": lo, "ci_high": hi})
     out = pd.DataFrame(rows)
     pd.set_option("display.width", 160)
     print(out.to_string(index=False, float_format=lambda x: f"{x:.3f}"))

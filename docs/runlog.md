@@ -695,3 +695,28 @@ Size test: design (2026-11-30, before any file size is computed)
   replicates within strata (seed 20261008), and the difference. Reading fixed now: the cap is supported as the main
   cause if the share missing below the cap is less than half the share at the cap and the difference's interval
   excludes zero; if the two shares are similar, the cap is not the main cause and the paper says so.
+
+Size test: stage 1 result and stage 2 cut-offs (2026-11-30; written after the profile was viewed and before any
+sampled file's size is joined to whether the dataset holds it)
+- Profile (src/size_test.py profile, outputs in data/interim/): 3,797,117 occurrences and 1,877,981 distinct
+  contents; every occurrence has a size, verified by its blob SHA for 3,763,086; no content has two sizes; 54,887
+  distinct byte sizes. The mining_runs table lists seven runs of the query filename:SKILL.md, four of them "closed
+  retroactively: process crashed before finishing".
+- Occurrences per byte size are mostly far below 1,000: the median over each 250-byte window between 1 and 12,000
+  bytes lies between about 100 and 400. Only 53 sizes hold 900 or more (1.4% of occurrences), 38 of them between
+  3,001 and 3,260 bytes, where the median is 737 against about 375 on either side. Six sizes exceed 1,000, each made
+  of a few heavily copied contents (at most 249). The window 3,501 to 3,750 bytes holds unusually few (median 75,
+  against 375 and 217 in the neighbouring windows).
+- Reading of the profile, before the test: one-byte buckets at the cap are confined to a narrow band near 3.0 to
+  3.3 KB. Elsewhere the dataset holds well under 1,000 files per byte, so even if half the files are missing, most
+  one-byte buckets held fewer than 1,000 in July. If files are missing at all sizes, the loss cannot come mainly
+  from one-byte buckets; wider ranges cut off at 1,000 because total_count was too low to trigger a split, and the
+  crashed runs, remain possible explanations that this test cannot separate.
+- Cut-offs: a size is "at the cap" with 900 or more dataset occurrences, "below the cap" with fewer than 500, and
+  "between" otherwise (683 sizes, reported apart). The reading fixed in the design entry stands.
+- Exploratory, chosen after viewing the profile and fixed now: the share missing by byte band, 1 to 999,
+  1,000 to 2,999, 3,000 to 3,299 (the band at the cap), 3,300 to 4,999 (contains the thin window), 5,000 to 9,999,
+  and 10,000 or more. Reported as exploratory.
+- src/size_test.py: AT_CAP = 900, BELOW_CAP = 500, BANDS as above; sha_size is written as eight parquet parts in
+  data/interim/sha_size/. Tested on synthetic data (true missing shares 0.8 at the cap and 0.1 below; recovered
+  0.77 and 0.09; one planted size mismatch found) before the real run.
