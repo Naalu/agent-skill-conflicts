@@ -599,3 +599,151 @@ RQ1 and coverage on the 2,300-repository sample: result (2026-11-18, src/rq1_est
   is a P2 exclusion, so no P2 repository is flagged (50 flagged repositories in the sample, all outside P2). The
   sensitivity is reported within P1 instead, if at all.
 - Files: data/private/rq1/per_repo.csv (not committed), data/private/rq1/estimates.csv.
+
+Correction (2026-11-18) to the result entry of the same date: the unavailable share per stratum is 8 to 10%
+(31 of 300, 40 of 400, 81 of 800, 65 of 800 = 10.3, 10.0, 10.1, 8.1%), not "9 to 11% in every stratum". No estimate
+is affected.
+
+Decision (2026-11-28): RQ2 is not run for the course presentation (Dec 3) or the course paper (Dec 9). Both report
+the RQ2 instrument and its calibration (kappa 0.61 on 180 pairs) and state that a prevalence estimate needs skill
+lists rebuilt from git trees. Whether RQ2 is added before the MSR submission is decided with the advisor after Dec 9.
+
+Validation agreement script (2026-11-28; written and tested on synthetic labels before the real label files were
+compared; coder B had finished, coder A had not started)
+- src/validation_agreement.py implements the validation amendments of 2026-11-02 and 2026-11-17. Definitions fixed
+  here, before the first run:
+  - Kappa: Cohen's kappa over the three labels (project, collection, other), with a 95% bootstrap interval
+    (2,000 resamples of repositories, seed 20261008), for all 200, for repositories whose material carries a DeepL
+    translation and those whose material does not (data/private/validation/material_languages.csv), and for sids 51
+    to 200.
+  - The rule as used in the working set excludes a repository when its predicted class is collection or
+    undetermined (rules a-Gao, a-extension, b and c). The fallback rule is collection only (Gao keywords and the
+    fence). Precision and recall are reported for both rules and both classes, weighted by the sampling weights,
+    plus the share labelled collection per predicted class and band, unweighted. Repositories labelled other are
+    left out of precision and recall and counted.
+  - Reference labels: the coders' label where they agree; where they disagree, a label settled together after both
+    files exist, recorded in labelling/validation-200/resolved.csv. Before resolution the script also reports
+    agreed labels only and each coder separately, as bounds.
+  - The pre-registered decision uses the full rule's collection precision against the resolved reference labels:
+    below 0.80, the headline P2 falls back to the Gao keywords and the fence.
+
+Validation result and fallback (2026-11-30)
+- First run of src/validation_agreement.py on both coders' files (coder B finished 2026-11-28, coder A 2026-11-30),
+  before any disagreement was settled. Coder B's file was saved as Windows-1252; read_coder now falls back to that
+  encoding. Only the notes column held non-ASCII characters; no label is affected.
+- Kappa over the three labels: all 200, 0.64 (0.52 to 0.75), raw agreement 0.85; translated material (24), 0.83
+  (0.00 to 1.00); English material (176), 0.62 (0.49 to 0.74); sids 51 to 200, 0.61 (0.47 to 0.74). 30
+  disagreements (coder A / coder B): project/collection 16, collection/project 6, project/other 6,
+  other/collection 2.
+- Full P2 rule against agreed labels only (n = 161; 9 labelled other, left out): collection precision 0.18, recall
+  0.24; project precision 0.92, recall 0.89. Against coder A alone, collection 0.18 / 0.25; coder B alone,
+  0.27 / 0.28.
+- Pre-registered decision (Validation, and amendment of 2026-11-02): collection precision is below 0.80, so the
+  headline P2 falls back to rules (a)-Gao and (b). The full-rule P2 is reported as the attempted refinement.
+- Correction to the script entry of 2026-11-28, made before any disagreement is settled and before any fallback
+  estimate is computed: the script's fallback excluded the predicted class "collection", which the amendment of
+  2026-11-02 defines as Gao keyword, skills affix or over the fence. The skills affix is part of our extension of
+  rule (a), so the pre-registered fallback is the Gao keywords and the fence only, as in the working-set column
+  p2_gao_only. The first run's fallback row (collection precision 0.18, recall 0.19; project 0.91 / 0.90) was
+  therefore Gao, affix and fence. The script now computes the fallback as kw_gao or over_fence, and rejects
+  resolved.csv if a label is not project, collection or other.
+- Disagreements are settled by the two coders together from the material, with both labels and both notes visible
+  and the rule's predictions hidden (data/private/validation/disagreements.csv, not committed). The settled labels
+  go to labelling/validation-200/resolved.csv, and the reported precision and recall use them.
+- RQ1 under the fallback: src/rq1_estimate.py gains the domain "P2 fallback", p2_gao_only from
+  data/interim/working_set.parquet joined to the RQ1 sample on repo. Repositories it adds to P2 (extension keyword,
+  skills affix or language-null rule only) lie in the not_p2 stratum and carry that stratum's weight. Measures,
+  seed, replicates and intervals are unchanged. The paper's headline P2 figures become this domain's, with the
+  full-rule P2 reported beside them. P3 is not rebuilt and remains a check on the full-rule P2.
+
+Validation and fallback results (2026-11-30, after the entry above)
+- Resolved labels (labelling/validation-200/resolved.csv, 30 disagreements settled together; 12 repositories
+  labelled other, left out): full rule, collection precision 0.22, recall 0.27, project precision 0.91, recall
+  0.88; fallback (Gao keywords and fence), collection 0.18 / 0.17, project 0.90 / 0.90. The decision stands. Before
+  resolution, settling every disagreement in the rule's favour would have given the full rule a collection precision
+  of 0.31, so the decision did not depend on resolution.
+- src/rq1_estimate.py with the P2 fallback domain (108,845 repositories; the 3,663 it adds are 74 draws in the
+  not_p2 stratum). Full-rule P2 estimates reproduce the entry of 2026-11-18 exactly. P2 fallback (tree / dataset /
+  difference, 95% intervals): two or more agent directories 0.143 / 0.092 / +0.052 (+0.039 to +0.065); a mirrored
+  name 0.107 / 0.068 / +0.039 (+0.028 to +0.051); of those, a diverged name 0.383 / 0.321 / +0.062 (+0.008 to
+  +0.121); mirrored names that are diverged 0.235 / 0.246 / -0.011 (-0.058 to +0.034); 1,880 repositories, 633 and
+  557 with a mirrored name. Coverage: file coverage 0.543 (0.513 to 0.575), complete 0.501 (0.475 to 0.528),
+  missing files that are identical copies 0.069 (0.051 to 0.091); 1,806 repositories with files present throughout.
+  Every P2 estimate lies within 0.4 points of the full-rule P2. The five repositories carrying 44% of P1's weighted
+  files are outside both P2 populations.
+- The paper's P2 figures now use the fallback domain (abstract, introduction, Section III-B, Section IV, Table II).
+
+Size test: design (2026-11-30, before any file size is computed)
+- Question (audit of 2026-11-28, major issue 1): are the root skill files the dataset lacks concentrated at byte
+  sizes where the 1,000-result cap of code search binds? Until this test is run the paper says the loss is
+  "consistent with" the cap.
+- Stage 1, dataset profile (src/size_test.py profile): for every row of the Hugging Face artifacts export, the byte
+  size of its file_sha's content (UTF-8 length; exact when content_sha_ok = 1, since the git blob SHA then verifies
+  the bytes), and per byte size the number of occurrences. Outputs data/interim/size_profile.csv (aggregate) and
+  data/interim/sha_size.parquet. Descriptive. The mechanism predicts that occurrences per size stop rising at a
+  ceiling near 1,000 over the sizes where the search had to be split to one byte.
+- Stage 2, cut-offs: after viewing the stage-1 profile, and before any sampled file's size is joined to whether the
+  dataset holds it, each byte size is classed "at the cap" or "below the cap" by its number of dataset occurrences.
+  The cut-offs are written here then.
+- Stage 3, sizes in the sample (src/size_test.py fetch; needs GITHUB_TOKEN): for each available repository of the RQ1
+  sample, the tree at its cached snapshot commit, with blob sizes (one REST call per repository), kept as root skill
+  file path -> size in data/private/rq1/sizes/. Check: for files the dataset holds, the tree size equals the size
+  from stage 1 (the share that match is reported).
+- Stage 4, test (src/size_test.py analyze): root skill files present throughout the window, as in the RQ1 coverage
+  measure, in P1 and in the P2 fallback; repository weights as in src/rq1_estimate.py; the share of files the
+  dataset lacks at sizes at the cap and below the cap, each with a 95% percentile interval from 2,000 bootstrap
+  replicates within strata (seed 20261008), and the difference. Reading fixed now: the cap is supported as the main
+  cause if the share missing below the cap is less than half the share at the cap and the difference's interval
+  excludes zero; if the two shares are similar, the cap is not the main cause and the paper says so.
+
+Size test: stage 1 result and stage 2 cut-offs (2026-11-30; written after the profile was viewed and before any
+sampled file's size is joined to whether the dataset holds it)
+- Profile (src/size_test.py profile, outputs in data/interim/): 3,797,117 occurrences and 1,877,981 distinct
+  contents; every occurrence has a size, verified by its blob SHA for 3,763,086; no content has two sizes; 54,887
+  distinct byte sizes. The mining_runs table lists seven runs of the query filename:SKILL.md, four of them "closed
+  retroactively: process crashed before finishing".
+- Occurrences per byte size are mostly far below 1,000: the median over each 250-byte window between 1 and 12,000
+  bytes lies between about 100 and 400. Only 53 sizes hold 900 or more (1.4% of occurrences), 38 of them between
+  3,001 and 3,260 bytes, where the median is 737 against about 375 on either side. Six sizes exceed 1,000, each made
+  of a few heavily copied contents (at most 249). The window 3,501 to 3,750 bytes holds unusually few (median 75,
+  against 375 and 217 in the neighbouring windows).
+- Reading of the profile, before the test: one-byte buckets at the cap are confined to a narrow band near 3.0 to
+  3.3 KB. Elsewhere the dataset holds well under 1,000 files per byte, so even if half the files are missing, most
+  one-byte buckets held fewer than 1,000 in July. If files are missing at all sizes, the loss cannot come mainly
+  from one-byte buckets; wider ranges cut off at 1,000 because total_count was too low to trigger a split, and the
+  crashed runs, remain possible explanations that this test cannot separate.
+- Cut-offs: a size is "at the cap" with 900 or more dataset occurrences, "below the cap" with fewer than 500, and
+  "between" otherwise (683 sizes, reported apart). The reading fixed in the design entry stands.
+- Exploratory, chosen after viewing the profile and fixed now: the share missing by byte band, 1 to 999,
+  1,000 to 2,999, 3,000 to 3,299 (the band at the cap), 3,300 to 4,999 (contains the thin window), 5,000 to 9,999,
+  and 10,000 or more. Reported as exploratory.
+- src/size_test.py: AT_CAP = 900, BELOW_CAP = 500, BANDS as above; sha_size is written as eight parquet parts in
+  data/interim/sha_size/. Tested on synthetic data (true missing shares 0.8 at the cap and 0.1 below; recovered
+  0.77 and 0.09; one planted size mismatch found) before the real run.
+
+Size test: amendment (2026-11-30, after the fetch and before analyze is run)
+- The fetch read 2,066 of the 2,083 available repositories; 17 returned 404 (deleted or made private since their
+  trees were cached on 2026-11-17). Their files have no size, so they are left out of the size test, and analyze
+  reports how many repositories and files that removes. Weights are not recomputed; the 17 are about 0.8% of the
+  available sample.
+
+Size test: result (2026-11-30)
+- src/size_test.py analyze: 39,614 root skill files present throughout, in 1,985 repositories; the 17 repositories
+  gone since 2026-11-17 (270 such files) are left out. Sizes from the new trees equal the dataset's for all 23,447
+  held files compared.
+- Share of files the dataset lacks, weighted, 95% intervals:
+    P2 fallback: at the cap (216 files) 0.776 (0.689 to 0.855); between (2,750) 0.644 (0.597 to 0.691); below the
+    cap (14,931) 0.423 (0.390 to 0.453); at minus below +0.354 (+0.262 to +0.435).
+    P1: at the cap (444) 0.582 (0.528 to 0.662); between (5,218) 0.550 (0.493 to 0.621); below the cap (33,952)
+    0.348 (0.292 to 0.439); at minus below +0.235 (+0.138 to +0.297).
+- Reading fixed in the design: the cap is supported as the main cause only if the share missing below the cap is
+  less than half the share at the cap and the difference's interval excludes zero. The interval excludes zero, but
+  0.423 is more than half of 0.776 (0.388), and in P1 0.348 is more than half of 0.582 (0.291). Verdict: files at
+  crowded sizes are missing more often, so the cap contributes, but it is not the main cause. In the sample, most
+  files the dataset lacks lie at sizes below the cap.
+- Exploratory bands, P2 fallback: 1 to 999 bytes 0.448; 1,000 to 2,999 0.393; 3,000 to 3,299 0.565; 3,300 to 4,999
+  0.588; 5,000 to 9,999 0.416; 10,000 and over 0.454. Files of 10 KB or more, at sizes where the dataset holds about
+  100 files per byte, are missing as often as small files.
+- Consequence for the paper, as the design requires: the cause is stated as partly the cap, with the rest
+  unexplained; untested candidates are size ranges cut off at 1,000 because total_count was too low to trigger a
+  split, and the four crashed mining runs. The coverage estimates and the repair do not depend on the cause.

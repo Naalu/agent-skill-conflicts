@@ -8,6 +8,8 @@ any estimate was computed from the real sample. Inputs, all produced earlier:
                                          SKILL.md blobs at the last commit before the snapshot end, and at the last
                                          commit before the window opened when the repository changed during it
   data/interim/slim/*.parquet            every dataset row (repo_full_name, path, file_sha), valid or not
+  data/interim/working_set.parquet       p2_gao_only, joined on repo: the fallback P2 (Gao keywords and fence only;
+                                         run log, "Validation result and fallback", 2026-11-30)
 
 Outputs (not committed: per_repo.csv names repositories; estimates.csv is aggregate and goes into the paper):
 
@@ -43,6 +45,7 @@ SEED = 20261008
 REPLICATES = 2000
 OUT = "data/private/rq1"
 SLIM = "data/interim/slim/*.parquet"
+WORKING_SET = "data/interim/working_set.parquet"
 REFERENCE_200 = "data/private/validation/window_coverage.csv"
 # Directories each product reads project skills from (as in pilot/collide/probes.py, Run 5).
 PRODUCTS = {"Copilot / VS Code": [".github", ".claude", ".agents"], "Cursor": [".cursor", ".agents", ".claude", ".codex"],
@@ -114,7 +117,7 @@ def build_per_repo(sample: pd.DataFrame, trees_dir: str, ds: pd.DataFrame) -> tu
         avail.append({"stratum": s.stratum, "available": ok})
         if ok:
             rows.append({"repo": s.repo, "stratum": s.stratum, "stratum_n": s.stratum_n,
-                         "p2": bool(s.p2), "p3": bool(s.p3), "bulk": bool(s.bulk)}
+                         "p2": bool(s.p2), "p2_fallback": bool(s.p2_fallback), "p3": bool(s.p3), "bulk": bool(s.bulk)}
                         | measure_repo(rec, by_repo.get(s.repo, empty)))
     per = pd.DataFrame(rows)
     a = pd.DataFrame(avail).groupby("stratum").available.agg(drawn="size", available="sum").reset_index()
@@ -131,7 +134,7 @@ def build_per_repo(sample: pd.DataFrame, trees_dir: str, ds: pd.DataFrame) -> tu
 def estimand_list(per: pd.DataFrame) -> list[dict]:
     """Each estimand is a ratio sum(w * num) / sum(w * den) over the sampled repositories (domain folded in)."""
     one = np.ones(len(per))
-    domains = {"P2": per.p2.to_numpy(), "P3": per.p3.to_numpy(), "P2 without bulk": (per.p2 & ~per.bulk).to_numpy(),
+    domains = {"P2": per.p2.to_numpy(), "P2 fallback": per.p2_fallback.to_numpy(), "P3": per.p3.to_numpy(), "P2 without bulk": (per.p2 & ~per.bulk).to_numpy(),
                "P2 without truncated trees": (per.p2 & ~per.truncated).to_numpy()}
     out = []
     for dom, mask in domains.items():
@@ -148,7 +151,7 @@ def estimand_list(per: pd.DataFrame) -> list[dict]:
                  "num": m * per[f"{v}_diverged"], "den": m * per[f"{v}_mirrored"]},
             ]
     has = per.throughout > 0
-    for dom, mask in {"P1": np.ones(len(per), bool), "P2": per.p2.to_numpy(),
+    for dom, mask in {"P1": np.ones(len(per), bool), "P2": per.p2.to_numpy(), "P2 fallback": per.p2_fallback.to_numpy(),
                       "P1 without truncated trees": (~per.truncated).to_numpy()}.items():
         m = (mask & has).astype(float)
         out += [
@@ -223,6 +226,12 @@ def load_dataset_rows(repos: list[str], slim: str = SLIM) -> pd.DataFrame:
 
 def main(out: str = OUT, slim: str = SLIM, reps: int = REPLICATES) -> None:
     sample = pd.read_parquet(f"{out}/sample.parquet")
+    ws = pd.read_parquet(WORKING_SET, columns=["repo", "p2_gao_only"]).rename(columns={"p2_gao_only": "p2_fallback"})
+    sample = sample.merge(ws, on="repo", how="left", validate="one_to_one")
+    if sample.p2_fallback.isna().any():
+        sys.exit(f"{int(sample.p2_fallback.isna().sum())} sampled repositories are not in {WORKING_SET}")
+    if (sample.p2 & ~sample.p2_fallback.astype(bool)).any():
+        sys.exit("a full-rule P2 repository is outside the fallback P2; the fallback must contain P2")
     missing = [r for r in sample.repo if not os.path.exists(f"{out}/trees/{r.replace('/', '__')}.json")]
     if missing:
         sys.exit(f"{len(missing)} repositories have no cached tree; run src/rq1_tree_sample.py first")
