@@ -28,8 +28,8 @@ between repositories and between the directories that different agents read. We 
 (July 2026 snapshot, Zenodo 10.5281/zenodo.21875637), how often a repository gives its agents different copies of one
 skill. Before counting, we read a stratified sample of 2,300 repositories from GitHub as they stood when the dataset
 was mined. In project repositories the dataset holds 54.3\% of the skill files present throughout its mining window
-(95\% CI 51.3 to 57.5), and half of these repositories are incomplete. The files are lost during discovery, because
-one-byte size buckets exceed the 1,000-result cap of code search. Measured on the same repositories, the dataset
+(95\% CI 51.3 to 57.5), and half of these repositories are incomplete. The loss is consistent with
+one-byte size buckets exceeding the 1,000-result cap of code search. Measured on the same repositories, the dataset
 undercounts how often a skill is mirrored across agent directories by about a third (6.8\% against 10.7\% of project
 repositories), but gives about the same share of mirrored names whose copies have diverged (24.6\% against 23.5\%).
 We describe a repair that costs two API calls per repository and say which uses of the dataset need it.
@@ -102,8 +102,8 @@ closed for every user of the dataset.
 
 \section{Conclusion}
 \label{sec:conclusion}
-GitSkills holds about half of the skill files in the project repositories it contains, because one-byte size buckets
-overflow the code-search cap. Measured both ways, the gap changes how common mirrored skills look but not how often
+GitSkills holds about half of the skill files in the project repositories it contains, consistent with one-byte size
+buckets overflowing the code-search cap. Measured both ways, the gap changes how common mirrored skills look but not how often
 mirrored copies diverge. Studies that count within repositories should measure from git trees or repair the dataset
 first. \todo{AUTHOR: replication package link (anonymised mirror for review, Zenodo DOI after acceptance).}
 

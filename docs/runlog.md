@@ -672,3 +672,26 @@ Validation and fallback results (2026-11-30, after the entry above)
   Every P2 estimate lies within 0.4 points of the full-rule P2. The five repositories carrying 44% of P1's weighted
   files are outside both P2 populations.
 - The paper's P2 figures now use the fallback domain (abstract, introduction, Section III-B, Section IV, Table II).
+
+Size test: design (2026-11-30, before any file size is computed)
+- Question (audit of 2026-11-28, major issue 1): are the root skill files the dataset lacks concentrated at byte
+  sizes where the 1,000-result cap of code search binds? Until this test is run the paper says the loss is
+  "consistent with" the cap.
+- Stage 1, dataset profile (src/size_test.py profile): for every row of the Hugging Face artifacts export, the byte
+  size of its file_sha's content (UTF-8 length; exact when content_sha_ok = 1, since the git blob SHA then verifies
+  the bytes), and per byte size the number of occurrences. Outputs data/interim/size_profile.csv (aggregate) and
+  data/interim/sha_size.parquet. Descriptive. The mechanism predicts that occurrences per size stop rising at a
+  ceiling near 1,000 over the sizes where the search had to be split to one byte.
+- Stage 2, cut-offs: after viewing the stage-1 profile, and before any sampled file's size is joined to whether the
+  dataset holds it, each byte size is classed "at the cap" or "below the cap" by its number of dataset occurrences.
+  The cut-offs are written here then.
+- Stage 3, sizes in the sample (src/size_test.py fetch; needs GITHUB_TOKEN): for each available repository of the RQ1
+  sample, the tree at its cached snapshot commit, with blob sizes (one REST call per repository), kept as root skill
+  file path -> size in data/private/rq1/sizes/. Check: for files the dataset holds, the tree size equals the size
+  from stage 1 (the share that match is reported).
+- Stage 4, test (src/size_test.py analyze): root skill files present throughout the window, as in the RQ1 coverage
+  measure, in P1 and in the P2 fallback; repository weights as in src/rq1_estimate.py; the share of files the
+  dataset lacks at sizes at the cap and below the cap, each with a 95% percentile interval from 2,000 bootstrap
+  replicates within strata (seed 20261008), and the difference. Reading fixed now: the cap is supported as the main
+  cause if the share missing below the cap is less than half the share at the cap and the difference's interval
+  excludes zero; if the two shares are similar, the cap is not the main cause and the paper says so.
