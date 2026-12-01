@@ -23,6 +23,8 @@ pilot/collide/out/label_key*.parquet
 
 # Validation material quotes READMEs and names repositories
 labelling/validation-200/material/
+# Drift-check material quotes skill text (added 2026-11-30)
+labelling/drift-60/material/
 # Package for the dataset authors (names repositories); lives in its own private repository
 mre/
 

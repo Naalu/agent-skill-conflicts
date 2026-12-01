@@ -747,3 +747,39 @@ Size test: result (2026-11-30)
 - Consequence for the paper, as the design requires: the cause is stated as partly the cap, with the rest
   unexplained; untested candidates are size ranges cut off at 1,000 because total_count was too low to trigger a
   split, and the four crashed mining runs. The coverage estimates and the repair do not depend on the cause.
+
+Drift check: design (2026-11-30, before any skill content is fetched)
+- Question: how much of the divergence measured in RQ1 (23.5% of mirrored names in project repositories, from the
+  trees) is formatting, and how much would make two agents act differently? The paper calls a different blob SHA an
+  upper bound on meaningful change; this check measures how far above it is.
+- Population: every diverged mirrored name (same folder name, lower-cased, in two or more root agent directories
+  of one repository, with two or more distinct blob SHAs) in the tree version of the RQ1 sample, in the P2 fallback
+  domain: 881 names in 1,880 repositories, holding 1,626 distinct blobs (counted from the cached trees; no content
+  read). Weights are the repository weights of src/rq1_estimate.py.
+- Stage 1, fetch (src/drift_check.py fetch; needs GITHUB_TOKEN): each distinct blob through the REST blobs endpoint,
+  one call per blob, kept in data/private/drift/blobs/ (not committed). Blobs that cannot be fetched are counted and
+  their names reported as unavailable.
+- Stage 2, automatic classes (src/drift_check.py classify), for each name, comparing every distinct copy with the
+  copy in the alphabetically first agent directory and keeping the most severe result:
+    1 line endings or trailing whitespace: equal after CRLF and CR become LF, a leading byte-order mark is dropped,
+      trailing whitespace is removed from each line and trailing blank lines from the end;
+    2 whitespace or wrapping: equal after every run of whitespace becomes one space;
+    3 front matter only: the bodies (text after a closing --- of a leading YAML block) are equal after step 2;
+    4 body differs: anything else.
+  Reported: the weighted share of diverged names in each class, with 95% intervals from 2,000 bootstrap replicates
+  within strata (seed 20261008), and the implied share of mirrored names whose copies differ in class 3 or 4.
+- Stage 3, human labels (src/drift_check.py sample): 60 names drawn by simple random sampling (seed 20261008) from
+  the names in class 4. Material for each: the name, the two agent directories compared (the alphabetically first
+  two with distinct SHAs), and a unified diff of the two files. Material quotes skill text and stays out of git
+  (labelling/drift-60/material/). Two coders label each name independently, from the material only:
+    substantive: following one copy instead of the other would make the agent do something different (a step,
+      command, rule, condition, scope or example that changes what is done is added, removed or changed);
+    adapted: the same steps rewritten for a different agent or location (tool names, product names, paths,
+      invocation syntax);
+    cosmetic: the same meaning (wording, typos, formatting, order with no effect, links, metadata).
+  A pair with differences of several kinds takes the most serious label (substantive, then adapted, then
+  cosmetic). Disagreements are settled together afterwards in resolved.csv, as for the validation.
+- Stage 4 (src/drift_check.py agreement): Cohen's kappa with a bootstrap interval; the weighted share of each label
+  among class-4 names (repository weights, bootstrap over sampled names); and the share of all diverged names that
+  are substantive, as the class-4 share times the substantive share, with an interval from the product of
+  independent bootstrap replicates. Descriptive; no threshold.
