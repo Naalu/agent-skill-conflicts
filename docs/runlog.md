@@ -783,3 +783,15 @@ Drift check: design (2026-11-30, before any skill content is fetched)
   among class-4 names (repository weights, bootstrap over sampled names); and the share of all diverged names that
   are substantive, as the class-4 share times the substantive share, with an interval from the product of
   independent bootstrap replicates. Descriptive; no threshold.
+
+Drift check: automatic result (2026-11-30)
+- src/drift_check.py fetch: 1,610 of 1,626 blobs; 16 returned 404 (repositories deleted or made private since
+  2026-11-17), which leaves out 8 of the 881 diverged names.
+- classify, 873 names (unweighted: class 1, 15; class 2, 23; class 3, 60; class 4, 775). Weighted share of diverged
+  names, 95% intervals: line endings or trailing whitespace 0.014 (0.003 to 0.031); whitespace or wrapping 0.021
+  (0.002 to 0.048); front matter only 0.081 (0.033 to 0.141); body differs 0.884 (0.822 to 0.939).
+- Of mirrored names in project repositories, 0.206 (0.169 to 0.248) have copies whose bodies differ, against 0.235
+  with any difference in blob SHA (entry of 2026-11-30, P2 fallback). Formatting and front matter account for about
+  3 points of the 23.5.
+- sample: 60 names drawn from the 775 in class 4; material in labelling/drift-60/material/ (not committed), blank
+  sheet labelling/drift-60/sheet.csv. Labelling has not started.
