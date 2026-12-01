@@ -22,13 +22,18 @@ the gap.
 Code search returns at most 1,000 results per query~\cite{github-search}, so GitSkills partitioned its search by file
 size and split any size range that returned more than 1,000 results~\cite{gitskills}. A range one byte wide cannot be
 split further. On 2026-11-17 the query \texttt{filename:SKILL.md size:3140..3140} reported 1,910 results; page~10
-returned 100 items and page~11 was refused with HTTP~422 (``Cannot access beyond the first 1000 results''). Every file
-past the first 1,000 in such a bucket is unreachable, whether it is unique or a copy. In our test the search did not
-merge copies first: a query restricted to one repository returned all four of its \texttt{SKILL.md} files, three of
-them byte-identical. The dataset's authors also report that the search's \texttt{total\_count} was unreliable, which
-can hide a full bucket~\cite{gitskills}. We cannot replay the July search, and the index has grown since (code search
-reported 8.0 million \texttt{SKILL.md} files on 2026-11-17, against 3.8 million retrieved in July), so the
-demonstration shows the mechanism, not the July bucket sizes.
+returned 100 items and page~11 was refused with HTTP~422 (``Cannot access beyond the first 1000 results''). The index has grown since July (8.0 million \texttt{SKILL.md} files on 2026-11-17,
+against 3.8 million retrieved), so this shows the mechanism, not the July bucket sizes.
+
+To test how much of the gap the cap explains, we read each sampled file's size from its tree (one REST call per
+repository; sizes matched the dataset's for all 23,447 held files) and counted the dataset's files at that size. Only
+53 sizes hold 900 or more, 38 of them
+between 3,001 and 3,260 bytes; most hold 100 to 400. In project repositories the dataset lacks 77.6\% of files at
+sizes with 900 or more (95\% CI 68.9 to 85.5), 64.4\% at sizes with 500 to 899, and 42.3\% (39.0 to 45.3) at sizes
+with fewer than 500. Crowded sizes lose more, so the cap contributes, but by the criterion we set in advance (a loss
+below the cap under half the loss at it) it is not the main cause, and most missing files lie at uncrowded sizes.
+Ranges left unsplit because the reported \texttt{total\_count} was too low~\cite{gitskills}, and four mining runs
+that the dataset records as crashed, could account for the rest; we cannot separate them.
 
 The missing rows can be rebuilt from the same trees we used to measure the gap. For each repository, the tree at the
 snapshot commit lists every \texttt{SKILL.md} with its blob SHA. A row whose SHA the dataset already stores needs no
@@ -36,7 +41,7 @@ download, and a new SHA is fetched once from the snapshot commit. We ran it on o
 recovered the two rows the dataset lacked. For all 282,200 repositories it would take about 565,000 REST calls, or
 under five days with one token at 5,000 calls an hour~\cite{github-ratelimit}. It cannot recover repositories the search never returned. For
 future collection, a second partition key once a size range is full, such as the agent directory in the path, would
-remove the cause.
+remove the cap as a cause, and logging each query's range and result count would expose other losses.
 
 \begin{table}[t]
 \centering
@@ -74,5 +79,4 @@ points, $-5.8$ to 3.4). Per repository, the share with a diverged copy is somewh
 points, 0.8 to 12.1), which is consistent with the trees showing more mirrored names per repository, and so more
 chances for one of them to diverge. The planned rule's population gives every estimate in
 Table~\ref{tab:estimates} within 0.4 points of these. Restricting to P3, where near-forks and templates are collapsed,
-moves every difference in the same direction, and dropping the two truncated trees changes no estimate by more than
-0.1 points.
+moves every difference in the same direction.

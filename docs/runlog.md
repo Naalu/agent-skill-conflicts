@@ -726,3 +726,24 @@ Size test: amendment (2026-11-30, after the fetch and before analyze is run)
   trees were cached on 2026-11-17). Their files have no size, so they are left out of the size test, and analyze
   reports how many repositories and files that removes. Weights are not recomputed; the 17 are about 0.8% of the
   available sample.
+
+Size test: result (2026-11-30)
+- src/size_test.py analyze: 39,614 root skill files present throughout, in 1,985 repositories; the 17 repositories
+  gone since 2026-11-17 (270 such files) are left out. Sizes from the new trees equal the dataset's for all 23,447
+  held files compared.
+- Share of files the dataset lacks, weighted, 95% intervals:
+    P2 fallback: at the cap (216 files) 0.776 (0.689 to 0.855); between (2,750) 0.644 (0.597 to 0.691); below the
+    cap (14,931) 0.423 (0.390 to 0.453); at minus below +0.354 (+0.262 to +0.435).
+    P1: at the cap (444) 0.582 (0.528 to 0.662); between (5,218) 0.550 (0.493 to 0.621); below the cap (33,952)
+    0.348 (0.292 to 0.439); at minus below +0.235 (+0.138 to +0.297).
+- Reading fixed in the design: the cap is supported as the main cause only if the share missing below the cap is
+  less than half the share at the cap and the difference's interval excludes zero. The interval excludes zero, but
+  0.423 is more than half of 0.776 (0.388), and in P1 0.348 is more than half of 0.582 (0.291). Verdict: files at
+  crowded sizes are missing more often, so the cap contributes, but it is not the main cause. In the sample, most
+  files the dataset lacks lie at sizes below the cap.
+- Exploratory bands, P2 fallback: 1 to 999 bytes 0.448; 1,000 to 2,999 0.393; 3,000 to 3,299 0.565; 3,300 to 4,999
+  0.588; 5,000 to 9,999 0.416; 10,000 and over 0.454. Files of 10 KB or more, at sizes where the dataset holds about
+  100 files per byte, are missing as often as small files.
+- Consequence for the paper, as the design requires: the cause is stated as partly the cap, with the rest
+  unexplained; untested candidates are size ranges cut off at 1,000 because total_count was too low to trigger a
+  split, and the four crashed mining runs. The coverage estimates and the repair do not depend on the cause.

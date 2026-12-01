@@ -21,9 +21,9 @@ through one shared DeepL translation. They agreed with Cohen's $\kappa = 0.64$ (
 Against their labels, with the 30 disagreements settled together and the sample weighted by its design, the rule's
 precision for collections was 0.22 and its recall 0.27, below the 0.80 we required in advance. As planned, P2 therefore
 keeps only Gao et al.'s keywords and the fence (108,845 repositories), and every P2 estimate below is computed over it;
-the 3,663 repositories it adds lie in the fourth stratum and carry its weight. This rule finds collections no better
-(precision 0.18, recall 0.17), because both rules flag many projects as collections, but by the coders' labels 90\% of
-the repositories in P2 are projects and P2 holds 90\% of the projects.
+the 3,663 repositories it adds lie in the fourth stratum and carry its weight. Both rules flag many projects as
+collections (this one with precision 0.18), but 90\% of the repositories in P2 are projects, and P2 holds 90\% of the
+projects.
 % Values: src/validation_agreement.py with resolved.csv (run log, 2026-11-30). 12 repositories labelled other are left
 % out of precision and recall.
 P3, used only as a check, further reduces each group of near-forks and templates kept by the planned rule to one
