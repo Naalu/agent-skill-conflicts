@@ -6,6 +6,11 @@ Implements docs/runlog.md, "Drift check: design" (2026-11-30). Run from the repo
     uv run python src/drift_check.py fetch       one REST call per distinct blob (about 1,600); resumable
     uv run python src/drift_check.py classify    automatic classes for every diverged name, weighted shares
     uv run python src/drift_check.py sample      draws 60 names whose bodies differ; writes material and blank sheet
+    uv run python src/drift_check.py practice    draws 5 further names for calibration (material/practice/)
+    export DEEPL_AUTH_KEY=...
+    uv run --with deepl python src/drift_check.py translate
+                                                 DeepL translation of the changed lines where they are not mostly
+                                                 Latin script (run once, after sample and practice)
     uv run python src/drift_check.py agreement   after both coders have labelled (coder-a.csv, coder-b.csv)
 
 Inputs: data/private/rq1/per_repo.csv and data/private/rq1/trees/ (src/rq1_estimate.py, src/rq1_tree_sample.py).
@@ -18,6 +23,7 @@ Outputs, none committed except the blank sheet:
 """
 import base64
 import difflib
+import glob
 import json
 import os
 import re
@@ -34,6 +40,9 @@ BLOBS = f"{OUT}/blobs"
 LAB = "labelling/drift-60"
 MAT = f"{LAB}/material"
 N_LABEL = 60
+N_PRACTICE = 5
+PRACTICE_SEED = 20261009
+NONLATIN_SHARE = 0.05   # translate a pair when more than this share of letters in changed lines is not Latin
 SEED = 20261008
 REPS = 2000
 LABELS = ("substantive", "adapted", "cosmetic")
@@ -194,6 +203,25 @@ def classify() -> None:
 # Stage 3: the labelling sample
 # ---------------------------------------------------------------------------------------------------------------
 
+def write_material(path: str, title: str, name: str, c: list) -> None:
+    a = c[0]
+    b = next(x for x in c[1:] if x[1] != a[1])
+    ta, tb = norm_lines(text(a[1])).split("\n"), norm_lines(text(b[1])).split("\n")
+    diff = list(difflib.unified_diff(ta, tb, fromfile=f"{a[0]}/skills/{name}/SKILL.md",
+                                     tofile=f"{b[0]}/skills/{name}/SKILL.md", lineterm="", n=3))
+    cut = len(diff) > MAX_DIFF_LINES
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(f"# {title}\n\nSkill folder: `{name}`\n\n")
+        fh.write(f"Compared: `{a[0]}` ({len(ta)} lines) against `{b[0]}` ({len(tb)} lines)")
+        others = len({s for _, s in c}) - 2
+        fh.write(f"; {others} further distinct cop{'y' if others == 1 else 'ies'} not shown.\n\n" if others else ".\n\n")
+        fh.write("Line endings and trailing spaces are normalised; lines starting with - are only in the first "
+                 "copy, lines starting with + only in the second.\n\n```diff\n")
+        fh.write("\n".join(diff[:MAX_DIFF_LINES]) + "\n```\n")
+        if cut:
+            fh.write(f"\nDiff cut at {MAX_DIFF_LINES} of {len(diff)} lines.\n")
+
+
 def sample() -> None:
     per, rows = diverged_names()
     copies = {(r["repo"], r["name"]): r["copies"] for r in rows}
@@ -207,27 +235,63 @@ def sample() -> None:
     pick.to_csv(f"{OUT}/sample.csv", index=False)
     os.makedirs(MAT, exist_ok=True)
     for r in pick.itertuples():
-        c = copies[(r.repo, r.name)]
-        a = c[0]
-        b = next(x for x in c[1:] if x[1] != a[1])
-        ta, tb = norm_lines(text(a[1])).split("\n"), norm_lines(text(b[1])).split("\n")
-        diff = list(difflib.unified_diff(ta, tb, fromfile=f"{a[0]}/skills/{r.name}/SKILL.md",
-                                         tofile=f"{b[0]}/skills/{r.name}/SKILL.md", lineterm="", n=3))
-        cut = len(diff) > MAX_DIFF_LINES
-        with open(f"{MAT}/{r.sid:02d}.md", "w", encoding="utf-8") as fh:
-            fh.write(f"# Pair {r.sid:02d}\n\nSkill folder: `{r.name}`\n\n")
-            fh.write(f"Compared: `{a[0]}` ({len(ta)} lines) against `{b[0]}` ({len(tb)} lines)")
-            others = len({s for _, s in c}) - 2
-            fh.write(f"; {others} further distinct cop{'y' if others == 1 else 'ies'} not shown.\n\n" if others else ".\n\n")
-            fh.write("Line endings and trailing spaces are normalised; lines starting with - are only in the first "
-                     "copy, lines starting with + only in the second.\n\n```diff\n")
-            fh.write("\n".join(diff[:MAX_DIFF_LINES]) + "\n```\n")
-            if cut:
-                fh.write(f"\nDiff cut at {MAX_DIFF_LINES} of {len(diff)} lines.\n")
+        write_material(f"{MAT}/{r.sid:02d}.md", f"Pair {r.sid:02d}", r.name, copies[(r.repo, r.name)])
     sheet = f"{LAB}/sheet.csv"
     if not os.path.exists(sheet):
         pd.DataFrame({"sid": pick.sid, "label": "", "notes": ""}).sort_values("sid").to_csv(sheet, index=False)
     print(f"{len(pick)} names drawn from {len(c4)} whose bodies differ; material in {MAT}/, blank sheet {sheet}")
+
+
+def practice() -> None:
+    """Calibration pairs: class-4 names outside the labelling sample (run log amendment of 2026-12-01)."""
+    _, rows = diverged_names()
+    copies = {(r["repo"], r["name"]): r["copies"] for r in rows}
+    d = pd.read_csv(f"{OUT}/classes.csv")
+    taken = set(map(tuple, pd.read_csv(f"{OUT}/sample.csv")[["repo", "name"]].to_numpy()))
+    c4 = d[(d.cls == 4) & ~d.apply(lambda x: (x.repo, x["name"]) in taken, axis=1)].reset_index(drop=True)
+    rng = np.random.default_rng(PRACTICE_SEED)
+    pick = c4.loc[np.sort(rng.choice(len(c4), size=N_PRACTICE, replace=False))].reset_index(drop=True)
+    os.makedirs(f"{MAT}/practice", exist_ok=True)
+    for k, r in enumerate(pick.itertuples(), 1):
+        write_material(f"{MAT}/practice/p{k}.md", f"Practice pair P{k}", r.name, copies[(r.repo, r.name)])
+    print(f"{len(pick)} practice pairs written to {MAT}/practice/ (not used in any estimate)")
+
+
+def changed_lines(md: str) -> tuple[list, list]:
+    d = md.split("```diff", 1)[1].split("```", 1)[0]
+    lines = [x for x in d.split("\n") if x[:1] in ("+", "-") and not x.startswith(("+++", "---"))]
+    return [x[1:] for x in lines if x[0] == "-"], [x[1:] for x in lines if x[0] == "+"]
+
+
+def translate() -> None:
+    import unicodedata
+    key = os.environ.get("DEEPL_AUTH_KEY") or sys.exit("set DEEPL_AUTH_KEY first")
+    try:
+        import deepl
+    except ImportError:
+        sys.exit("run with: uv run --with deepl python src/drift_check.py translate")
+    tr = deepl.DeepLClient(key)
+    done = chars = 0
+    for path in sorted(glob.glob(f"{MAT}/*.md") + glob.glob(f"{MAT}/practice/*.md")):
+        md = open(path, encoding="utf-8").read()
+        if "Machine translation" in md:
+            continue
+        old, new = changed_lines(md)
+        letters = [ch for ch in "".join(old + new) if ch.isalpha()]
+        if not letters or sum("LATIN" not in unicodedata.name(ch, "") for ch in letters) / len(letters) <= NONLATIN_SHARE:
+            continue
+        parts = []
+        for label, block in (("only in the first copy", old), ("only in the second copy", new)):
+            src = "\n".join(block).strip()
+            if src:
+                chars += len(src)
+                out = tr.translate_text(src, target_lang="EN-US").text
+                parts.append(f"Machine translation (DeepL, to English), lines {label}:\n\n```\n{out}\n```\n")
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\n" + "\n".join(parts))
+        done += 1
+        print(f"  translated {os.path.basename(path)}", flush=True)
+    print(f"{done} material files translated; {chars:,} characters sent to DeepL")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -307,4 +371,5 @@ def agreement() -> None:
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"fetch": fetch, "classify": classify, "sample": sample, "agreement": agreement}.get(cmd, lambda: sys.exit(__doc__))()
+    {"fetch": fetch, "classify": classify, "sample": sample, "practice": practice, "translate": translate,
+     "agreement": agreement}.get(cmd, lambda: sys.exit(__doc__))()

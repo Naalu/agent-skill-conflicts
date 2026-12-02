@@ -795,3 +795,17 @@ Drift check: automatic result (2026-11-30)
   3 points of the 23.5.
 - sample: 60 names drawn from the 775 in class 4; material in labelling/drift-60/material/ (not committed), blank
   sheet labelling/drift-60/sheet.csv. Labelling has not started.
+
+Drift check: amendment (2026-12-01, before any pair is labelled), from the lessons of the validation's first round
+- Translation: in 4 of the 60 pairs (04, 32, 42, 51) more than 5% of the letters in changed lines are not Latin
+  (Hangul, CJK, Japanese kana). src/drift_check.py translate appends a DeepL EN-US translation of the lines only in
+  the first copy and of the lines only in the second, below the diff, for every pair over that 5% mark, as the
+  validation material did. Coders read both and translate nothing themselves.
+- Guide, version 2 (labelling/drift-60/README.md): ordered decision steps, a tie-breaker (run both copies on the same
+  request in the same repository; would the commands run, files written or answer given differ in anything but
+  names and paths?), and rules for diffs over 100 changed lines (12 pairs, 2 cut at 400) and for diffs of 5 lines or
+  fewer (10 pairs). The labels and their definitions are unchanged.
+- Calibration: src/drift_check.py practice draws 5 further class-4 names, outside the 60 (seed 20261009), with
+  material in labelling/drift-60/material/practice/. Both coders label them together before labelling the 60. The
+  guide may be changed after calibration and before the 60 are labelled; any change is logged here. Practice labels
+  are not used in any estimate.

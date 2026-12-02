@@ -5,6 +5,10 @@ Purpose: measure how many diverged mirrored skills would make two agents act dif
 agent directories of one repository, whose two copies differ in their body text, not only in formatting or front
 matter (those were classified automatically). Two coders label all 60 independently.
 
+Version 2 (2026-12-01): ordered decision steps, a tie-breaker, rules for long and short diffs, translations for
+the four pairs whose changed lines are mostly not in Latin script, and five practice pairs to label together first.
+The labels and their definitions are unchanged.
+
 ## Files
 
 - `sheet.csv`: blank sheet (`sid`, `label`, `notes`). Copy it to `coder-a.csv` or `coder-b.csv` and fill in your copy.
@@ -12,6 +16,9 @@ matter (those were classified automatically). Two coders label all 60 independen
 - `material/<sid>.md`: what you read for each pair: the folder name, the two agent directories compared, and a
   unified diff. Lines starting with `-` are only in the first copy, lines starting with `+` only in the second; line
   endings and trailing spaces are already normalised. Not committed, because it quotes skill text.
+- `material/practice/p1.md` to `p5.md`: five practice pairs from outside the 60. Label these **together** before
+  starting, to check that we read the guide the same way; they are not used in any result. If the practice shows
+  a rule is unclear, the guide is changed (and the change logged) before either of us labels the 60.
 - Labels stay on your own machine until both coders have finished. Do not open the other coder's file or
   `data/private/drift/` before then. Judge from the material only; do not look the repository up.
 
@@ -26,8 +33,33 @@ matter (those were classified automatically). Two coders label all 60 independen
 | `cosmetic` | No. The same meaning: wording, typos, formatting, an order that has no effect, links, metadata. |
 
 A pair with differences of several kinds takes the most serious label: `substantive` before `adapted` before
-`cosmetic`. Decide from what the diff shows; if a change might matter but you cannot tell, ask whether an agent
-reading the new line would act differently, and write the doubt in `notes`.
+`cosmetic`.
+
+## How to decide
+
+Work through the steps in order and stop at the first one that settles it.
+
+1. **Read every changed line** (`-` and `+`). Where the changed lines are not in English, the material has a DeepL
+   translation below the diff; read both, and do not translate anything yourself.
+2. **Does any changed line tell the agent to do something different?** A step, command, file, rule, condition,
+   threshold, version, default value or example that changes what is done is added, removed or changed. Yes:
+   `substantive`, even if everything else is cosmetic.
+3. **Otherwise, are the changes names and places for a different agent?** Tool names, product names, paths,
+   directory names, invocation syntax, with the same steps. Yes: `adapted`.
+4. **Otherwise:** `cosmetic`.
+
+If you are still torn, use the tie-breaker: **imagine running both copies on the same request in the same
+repository. Would the commands run, the files written or the answer given differ in anything other than names and
+paths?** Yes: `substantive`. Only names and paths: `adapted`. No: `cosmetic`. Write the label you did not choose,
+and why, in `notes`.
+
+**Long diffs** (more than about 100 changed lines, or a diff cut at 400 lines): you do not need to read every line.
+Skim for the first changed line that meets step 2; one is enough for `substantive`. Label `cosmetic` or `adapted`
+only after checking that no changed line meets step 2. If one copy is a different skill altogether, or a full
+rewrite, it is `substantive`.
+
+**Short diffs** (a few changed lines): read each one closely. A single changed number, flag, path or word such as
+"never" or "always" can be `substantive`.
 
 ## In-between cases, decided
 
