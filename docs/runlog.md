@@ -809,3 +809,23 @@ Drift check: amendment (2026-12-01, before any pair is labelled), from the lesso
   material in labelling/drift-60/material/practice/. Both coders label them together before labelling the 60. The
   guide may be changed after calibration and before the 60 are labelled; any change is logged here. Practice labels
   are not used in any estimate.
+
+Dataset scope and July bucket sizes: design (2026-12-03)
+- Two descriptive counts from the dataset alone, for the limitations and the cause section. No sample, no weights,
+  no threshold. Both were first seen in an exploratory check on 2026-12-02 that was not logged; this entry fixes
+  their definitions before src/dataset_scope.py computes them for the paper.
+- Scope: among all GitSkills repositories, the number (and share of the 282,200) with no dataset row, valid or not,
+  whose path matches .<agent>/skills/<folder>/SKILL.md at the repository root, and the number (and share of the
+  3,797,117) of rows they hold. P1 is drawn only from repositories with such a path, so these repositories lie
+  outside every estimate in the paper.
+- July bucket sizes: from data/interim/size_profile.csv (size test, stage 1), the byte sizes whose dataset
+  occurrences exceed 1,000, the largest count among them, and the sum of occurrences above 1,000. The dataset is a
+  lower bound on what was on GitHub, so each such size held more files in July than one query can return.
+- The 2026-12-02 check also split the sampled trees by where SKILL.md files sit (root agent directory, deeper
+  layouts, plugin-style folders). It changes no conclusion (the dataset holds files outside root agent directories
+  at similar or lower rates) and is not reported.
+
+Dataset scope and July bucket sizes: result (2026-12-03, src/dataset_scope.py)
+- 154,393 of 282,200 repositories (54.7%) have no root skill path; they hold 2,499,156 of 3,797,117 rows (65.8%).
+- Six sizes hold more than 1,000 dataset occurrences: 4,440 bytes (1,622), 7,068 (1,607), 3,913 (1,545),
+  4,201 (1,542), 3,366 (1,355) and 18,676 (1,124); 2,795 occurrences lie above 1,000 at those sizes.
