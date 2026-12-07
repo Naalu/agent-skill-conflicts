@@ -34,9 +34,9 @@ The dataset is not redistributed here. Scripts download what they need.
 | `paper/` | LaTeX source of the paper |
 
 Not included: files that name repositories or quote skill bodies (the sampled repositories, their trees, the
-validation coders' material, the drift-check diffs) and the validation coders' own label files. They live in
-`data/private/` and `labelling/*/material/`, which are git-ignored. The scripts below rebuild all of them except the
-label files.
+validation coders' material, the drift-check diffs) and the notes in the validation coders' label files. They live
+in `data/private/` and `labelling/*/material/`, which are git-ignored, and the scripts below rebuild them. The
+validation labels themselves are committed without the notes (`labelling/validation-200/labels-a.csv`, `labels-b.csv`).
 
 ## Setup
 
@@ -78,6 +78,8 @@ Compare the output with `results/calibration_agreement.txt`. The script also rew
 |---|---|---|---|
 | 1 | `uv run python src/body_scan.py 0 31` | Downloads the 31 artifacts parts one at a time (about 6 GB) and keeps a slim copy without file contents in `data/interim/` | 30 to 90 min |
 | 2 | `uv run python src/build_working_set.py` | Populations P0 to P3 and the collection rules (`data/interim/working_set.parquet`, `cascade.csv`, `thresholds.json`) | a few min |
+| 2a | `uv run python src/draw_validation_sample.py` | Redraws the 200-repository validation sample (seed 20261008) | seconds |
+| 2b | `uv run python src/validation_agreement.py` | Coder agreement and the collection rule against the labels (Section III-B) | about 1 min |
 | 3 | `uv run python src/rq1_tree_sample.py` | Draws the 2,300-repository sample (seed 20261008) and reads each repository's tree at the snapshot commit; pauses once for the hourly API limit | 1.5 to 2 h |
 | 4 | `uv run python src/rq1_estimate.py` | Coverage and RQ1 estimates with bootstrap intervals (Table II) | about 5 min |
 | 5 | `uv run python src/size_test.py profile` | Downloads the parts again for file sizes and keeps a per-size profile | 30 to 90 min |
@@ -92,14 +94,10 @@ Then compare `results/` with the committed copy, for example with `git diff resu
 
 **Expect small differences.** Steps 3, 6 and 8 read GitHub as it is today. Repositories deleted or made private
 since our runs (2026-11-17 to 2026-12-01) drop out, so counts of available repositories and the last digit of some
-estimates can move. Everything read from the dataset (steps 1, 2, 5, 10) and the sample draw are exact.
+estimates can move. Everything read from the dataset (steps 1, 2, 2a, 2b, 5, 10) and the sample draws are exact.
 
-### Steps that cannot be rerun from this repository
+### Steps not needed to reproduce the figures
 
-- **Validation of the collection rule** (`src/validation_agreement.py`, Section III-B). The two coders' label files
-  stay private because their notes name repositories. The settled labels for the 30 disagreements are in
-  `labelling/validation-200/resolved.csv`, and the full output is in `results/validation_agreement.txt`. The sample
-  is redrawn exactly by `src/draw_validation_sample.py`.
 - **Building coders' material** (`src/build_validation_material.py`, `src/drift_check.py sample`, `translate`). This
   needs a DeepL key, and the result only matters to coders. It is not needed to reproduce any figure.
 

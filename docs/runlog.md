@@ -838,3 +838,13 @@ Replication package: results export and pinned dataset revision (2026-12-06)
 - src/body_scan.py and src/size_test.py now download Hugging Face revision ebab17454a7c (2026-09-11) instead of
   main. It is the revision every earlier download used: the dataset's data files have not changed since
   2026-08-10, and the two later commits edit only its README.
+
+Validation labels published without notes (2026-12-06)
+- So that the validation figures can be reproduced from the repository, labelling/validation-200/labels-a.csv and
+  labels-b.csv hold each coder's sid and label only, written from coder-a.csv and coder-b.csv through read_coder
+  (labels trimmed and lower-cased; the coders' files are unchanged and stay private because their notes can name
+  repositories). labelling/validation-200/material_languages.csv is a copy of
+  data/private/validation/material_languages.csv (sid and detected languages; no repository names).
+- src/validation_agreement.py reads the coders' own files where they exist and the published labels otherwise.
+  Check: run from a folder holding only the published files and the redrawn sample, its output is identical to
+  results/validation_agreement.txt.

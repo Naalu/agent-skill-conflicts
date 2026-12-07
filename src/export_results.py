@@ -14,7 +14,7 @@ Each output and the step that produces it:
   results/population_cascade.csv       src/build_working_set.py (data/interim/cascade.csv)
   results/working_set_thresholds.json  src/build_working_set.py (data/interim/thresholds.json, largest_repo dropped)
   results/drift_classes.txt            src/drift_check.py classify
-  results/validation_agreement.txt     src/validation_agreement.py (needs the coders' files; see README.md)
+  results/validation_agreement.txt     src/validation_agreement.py
   results/calibration_agreement.txt    labelling/agreement.py on the three calibration-180 label files
   results/dataset_scope.txt            src/dataset_scope.py
 
@@ -43,7 +43,7 @@ CALIBRATION = [f"labelling/calibration-180/coder-{c}.csv" for c in "abc"]
 RUNS = [
     ("drift_classes.txt", [PY, "src/drift_check.py", "classify"], ["data/private/rq1/per_repo.csv", "data/private/drift/blobs"]),
     ("validation_agreement.txt", [PY, "src/validation_agreement.py"],
-     ["labelling/validation-200/coder-a.csv", "labelling/validation-200/coder-b.csv", "data/private/validation/sample.parquet"]),
+     ["labelling/validation-200/resolved.csv", "data/private/validation/sample.parquet"]),
     ("dataset_scope.txt", [PY, "src/dataset_scope.py"], ["data/interim/slim", "data/interim/size_profile.csv"]),
 ]
 REPO_TOKEN = re.compile(r"[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+")
