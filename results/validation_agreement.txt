@@ -1,0 +1,33 @@
+labelling/validation-200/coder-b.csv: read as Windows-1252, not UTF-8
+1. Agreement between coders (Cohen's kappa, 95% bootstrap interval)
+   all                    n=200  agreement 0.85  kappa 0.64 (0.52 to 0.75)
+   material translated    n= 24  agreement 0.96  kappa 0.83 (0.00 to 1.00)
+   material in English    n=176  agreement 0.84  kappa 0.62 (0.49 to 0.74)
+   sids 51 to 200         n=150  agreement 0.83  kappa 0.61 (0.47 to 0.74)
+   labels, coder A: {'project': 155, 'collection': 34, 'other': 11}  coder B: {'project': 139, 'collection': 46, 'other': 15}
+   disagreements: 30   {'collection/project': 6, 'other/collection': 2, 'project/collection': 16, 'project/other': 6}
+
+2. The rule against the labels (weighted by sampling weights; reference: agreed labels, disagreements resolved together)
+   full P2 rule                         vs agreed labels, disagreements resolved together   n=188 other=12  collection P 0.22 R 0.27  project P 0.91 R 0.88
+   full P2 rule                         vs coder A                                          n=189 other=11  collection P 0.18 R 0.25  project P 0.92 R 0.88
+   full P2 rule                         vs coder B                                          n=185 other=15  collection P 0.27 R 0.28  project P 0.89 R 0.89
+   fallback (Gao keywords and fence)    vs agreed labels, disagreements resolved together   n=188 other=12  collection P 0.18 R 0.17  project P 0.90 R 0.90
+   fallback (Gao keywords and fence)    vs coder A                                          n=189 other=11  collection P 0.13 R 0.14  project P 0.91 R 0.90
+   fallback (Gao keywords and fence)    vs coder B                                          n=185 other=15  collection P 0.22 R 0.18  project P 0.88 R 0.91
+
+   by predicted class and band, unweighted:
+                     n  labelled_collection  labelled_other
+pred         band                                          
+collection   1      15                    4               0
+             12-30  40                    7               1
+             2-5    15                    7               3
+             31+    25                    4               1
+             6-11   15                    5               2
+project      1      15                    1               2
+             2-5    25                    3               0
+             6-11   30                    2               2
+undetermined 1       7                    3               0
+             2-5     7                    1               1
+             6-11    6                    0               0
+
+3. Pre-registered decision: full-rule collection precision 0.22 < 0.80: headline P2 falls back to Gao keywords and fence.

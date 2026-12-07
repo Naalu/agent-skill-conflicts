@@ -829,3 +829,12 @@ Dataset scope and July bucket sizes: result (2026-12-03, src/dataset_scope.py)
 - 154,393 of 282,200 repositories (54.7%) have no root skill path; they hold 2,499,156 of 3,797,117 rows (65.8%).
 - Six sizes hold more than 1,000 dataset occurrences: 4,440 bytes (1,622), 7,068 (1,607), 3,913 (1,545),
   4,201 (1,542), 3,366 (1,355) and 18,676 (1,124); 2,795 occurrences lie above 1,000 at those sizes.
+
+Replication package: results export and pinned dataset revision (2026-12-06)
+- src/export_results.py copies the aggregate outputs behind the paper's figures into results/ (committed), reruns
+  the steps that only print (drift classes, validation agreement, calibration agreement, dataset scope) and saves
+  their output, drops largest_repo from thresholds.json, and fails if any file in results/ matches a repository
+  name in the dataset. First run: every figure in results/ matches the entries above; name check passed.
+- src/body_scan.py and src/size_test.py now download Hugging Face revision ebab17454a7c (2026-09-11) instead of
+  main. It is the revision every earlier download used: the dataset's data files have not changed since
+  2026-08-10, and the two later commits edit only its README.

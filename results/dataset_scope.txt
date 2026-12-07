@@ -1,0 +1,11 @@
+repositories: 282,200; with no root skill path: 154,393 (54.7%)
+rows: 3,797,117; held by those repositories: 2,499,156 (65.8%)
+sizes with more than 1,000 dataset occurrences: 6
+ size  occurrences  occurrences_skill_md
+ 4440         1622                  1601
+ 7068         1607                  1602
+ 3913         1545                  1530
+ 4201         1542                  1533
+ 3366         1355                  1349
+18676         1124                  1123
+occurrences above 1,000 at those sizes: 2,795

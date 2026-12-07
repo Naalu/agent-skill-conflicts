@@ -1,6 +1,6 @@
 # Study code
 
-The main study's code will live here as small, documented modules. The pilot scripts in `../pilot/` are frozen
+The study's code: small, documented modules, one per step. The order to run them is in the top-level README. The pilot scripts in `../pilot/` are frozen
 records of what ran; when a pilot step is reused, copy it here and adapt the copy rather than editing the original.
 
 ## Conventions

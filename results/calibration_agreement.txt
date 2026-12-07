@@ -1,0 +1,42 @@
+180 pairs, coders A, B, C
+
+pair     subset          n  agree  kappa C/notC          95% CI  kappa C/N/U
+A-B      all           180   0.80          0.61 [ 0.49,  0.72]         0.58
+A-B      english       151   0.79          0.58 [ 0.45,  0.71]         0.57
+A-B      translated     29   0.86          0.68 [ 0.40,  0.97]         0.62
+
+A (rows) vs B (columns):
+B   C   N  U
+A           
+C  70   6  0
+N  27  66  1
+U   3   4  3
+
+A-C      all           180   0.84          0.68 [ 0.57,  0.79]         0.65
+A-C      english       151   0.87          0.73 [ 0.62,  0.84]         0.71
+A-C      translated     29   0.72          0.17 [-0.33,  0.66]         0.22
+
+A (rows) vs C (columns):
+C   C   N  U
+A           
+C  59  17  0
+N   7  87  0
+U   4   5  1
+
+B-C      all           180   0.68          0.37 [ 0.24,  0.50]         0.37
+B-C      english       151   0.70          0.41 [ 0.26,  0.55]         0.41
+B-C      translated     29   0.59          0.02 [-0.41,  0.44]         0.00
+
+B (rows) vs C (columns):
+C   C   N  U
+B           
+C  56  44  0
+N  13  63  0
+U   1   2  1
+
+64 pairs with any disagreement written to <temporary folder>/disagreements.csv
+
+53 pairs all coders called C; type agreement on those:
+  A-B: agree 0.40, kappa 0.11
+  A-C: agree 0.72, kappa 0.57
+  B-C: agree 0.43, kappa 0.14
