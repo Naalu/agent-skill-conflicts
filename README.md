@@ -31,7 +31,7 @@ The dataset is not redistributed here. Scripts download what they need.
 | `docs/codebooks/` | Coders' instructions (competing skills) |
 | `docs/` (other) | Study plan, decision log, literature brief, history of the pilots |
 | `pilot/` | Exploratory pilot scripts, kept exactly as they ran; source of the descriptive counts in Section III-A |
-| `paper/` | LaTeX source of the paper |
+| `paper/submission/` | LaTeX source of the submitted paper (`paper/msr2027/` and `paper/checkpoint*/` are earlier drafts) |
 
 Not included: files that name repositories or quote skill bodies (the sampled repositories, their trees, the
 validation coders' material, the drift-check diffs) and the notes in the validation coders' label files. They live

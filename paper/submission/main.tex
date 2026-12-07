@@ -1,0 +1,78 @@
+\documentclass[10pt,conference]{IEEEtran} % CHANGED: the MSR call asks for exactly [10pt,conference]
+\IEEEoverridecommandlockouts
+
+\usepackage[nocompress]{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{xurl} % ADDED: lets URLs in the references wrap, so lines are not stretched
+
+
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textbf{\textcolor{red}{\hl{#1}}}}
+
+
+\newif\ifanonymous
+\anonymoustrue
+\newcommand{\anonymousurl}{https://anonymous.4open.science/r/what-gitskills-misses} % the ID chosen when the mirror is created
+\newcommand{\replicationurl}{\ifanonymous\url{\anonymousurl}\else\url{https://github.com/Naalu/agent-skill-conflicts}\fi}
+\newcommand{\releasetag}{v1.0}
+
+
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+    
+\begin{document}
+
+\renewcommand{\citepunct}{,\penalty\citepunctpenalty\ }
+
+\bstctlcite{IEEEexample:BSTcontrol} % ADDED: print repeated author names instead of a dash
+
+\title{What GitSkills Misses: Nearly Half the Skill Files in Project Repositories} 
+
+
+\author{\IEEEauthorblockN{Anonymous Author(s)}}
+
+\maketitle
+
+\begin{abstract}
+Agent skills are instruction files that coding agents select by name and description. Authors copy them between
+repositories and between the directories that different agents read, so one repository can give its agents different
+copies of the same skill. We set out to measure how often this happens using GitSkills (July 2026 snapshot, Zenodo
+10.5281/zenodo.21875637). Before counting, we compared a stratified sample of 2,300 repositories with their state on
+GitHub when the dataset was mined. In project repositories, which use skills rather than publish them, the dataset
+holds 54.3\% of the skill files present throughout its mining window (95\% CI 51.3 to 57.5), and half of these
+repositories are incomplete. Files are missing more often at sizes where the 1,000-result cap of code search can bind
+(78\% against 42\%), but they are missing at every size, so the cap explains only part of the loss. On the same
+repositories, the dataset undercounts those that mirror a skill across agent directories by about a third
+(6.8\% against 10.7\%), but it gives about the same share of mirrored skills whose copies have diverged (24.6\%
+against 23.5\%). We describe a repair that costs two API calls per repository and identify which uses of the dataset
+need it.
+\end{abstract}
+
+\begin{IEEEkeywords}
+agent skills, coding agents, mining software repositories, dataset quality, code search, code clones
+\end{IEEEkeywords}
+
+\input{01_introduction}
+\input{02_background}
+\input{03_method}
+\input{04_results}
+\input{05_discussion}
+\input{06_ethics}
+\input{07_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}

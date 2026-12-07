@@ -1,0 +1,19 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The missing files matter most for questions about how common something is within repositories, such as how many
+skills a catalog holds or whether a repository mirrors a skill. They matter least for rates among the files that the
+dataset does hold, such as how often mirrored copies diverge.
+
+\textbf{For users of GitSkills.} A study that counts within repositories should measure its sample from git trees at
+the snapshot, as we did, or apply the repair first. Either costs two REST calls per repository. A study of individual
+files, such as their content or quality, is affected through which files were lost, and we have not tested whether
+lost and held files differ.
+
+\textbf{Limitations.} We measured SKILL.md files under root agent directories on the default branch only, so files
+elsewhere in a repository or on other branches are not counted. Our frame also leaves out the 55\% of GitSkills
+repositories that have no skill under a root agent directory, which hold 66\% of its rows. We cannot measure
+repositories that the search never returned, so the dataset may be missing whole repositories as well as files
+within them. Of the sampled repositories, 8 to 10\% per stratum were unavailable, and we
+assume they resemble the rest of their stratum. A difference in body text can still be agent-specific
+rewording rather than a change in what the agent does.

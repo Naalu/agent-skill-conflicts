@@ -1,0 +1,92 @@
+\section{Data and Method}
+\label{sec:data_method}
+
+\subsection{GitSkills and catalogs}
+
+GitSkills~\cite{gitskills} was mined from public GitHub repositories between July 9 and July 20, 2026. Its artifacts table has 3,797,117 SKILL.md occurrences (repository plus path), which collapse to 1,877,981 distinct contents. One copy per content carries the text, front matter and commit history, so we join the table to itself on \code{file\_sha}. We use the Hugging Face Parquet export, processed one part at a time with DuckDB, and July 20, 2026 as the reference date.
+
+A skill is \emph{valid} if the file is named exactly SKILL.md and its front matter parses with a non-empty name and description (89.2\% of occurrences). A \emph{catalog} is the set of valid skills in one repository under one agent directory at the repository root (\code{.<agent>/skills/<folder>/SKILL.md}). This gives 141,458 catalogs in 120,929 repositories. For RQ2 we key skills on the front-matter name, trimmed and lower-cased, because that is what products display. It differs from the folder name in 24.3\% of valid occurrences. RQ1 uses the folder name (Section~\ref{sec:rq1method}), because a git tree lists paths but not contents.
+
+\begin{table}[t]
+\centering
+\caption{Agent directories and the products that read them (July 2026 documentation).}
+\label{tab:dirs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Directory & Claude & Codex & Copilot & Cursor & OpenCode \\
+\midrule
+\code{.claude}  & \checkmark &            & \checkmark & \checkmark & \checkmark \\
+\code{.agents}  &            & \checkmark & \checkmark & \checkmark & \checkmark \\
+\code{.github}  &            &            & \checkmark &            &            \\
+\code{.cursor}  &            &            &            & \checkmark &            \\
+\code{.codex}   &            &            &            & \checkmark &            \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Measuring each repository at the snapshot}
+\label{sec:sample}
+
+To see what the dataset misses, we compared it with its source repositories as they stood at the time.
+Our frame was every non-fork repository with a valid skill under a root agent directory (P1, 120,926 repositories).
+We split P1 into four strata by what the dataset shows for each repository. The first three hold repositories that
+our planned project rule (described below) keeps, with one agent directory and one skill name (46,715), one agent
+directory and two or more names (48,746), or two or more agent directories (9,721). The fourth holds the rest
+(15,744). We drew 400, 800, 800 and 300 repositories from these strata by simple random sampling (2,300 in all; seed
+20261008).
+
+The planned rule excluded skill collections using the collection keywords and the Tukey upper fence on distinct
+skill names from Gao et al.~\cite{gao2026registry}, plus further keywords, a ``skills'' affix in the name and a rule
+for repositories with no detected language. Two coders checked it on 200 repositories, stratified by predicted class
+and skill count. They labeled each one as a project, a collection or other from its README and file
+list at the snapshot, reading non-English text through one shared DeepL translation, and agreed with Cohen's
+$\kappa = 0.64$ (95\% CI 0.52 to 0.75). After they settled their 30 disagreements together, we weighted the sample
+by its design and compared the rule with their labels. Its precision for collections was 0.22 and its recall 0.27,
+below the 0.80 we had required in advance. As planned, we fell back to Gao et al.'s keywords and fence alone. The
+resulting population, P2 (108,845 repositories), is what we call project repositories, and every P2 estimate below
+is computed over it. The 3,663 repositories it adds lie in the fourth stratum and carry that stratum's weight. Both
+rules flag many projects as collections (the fallback with precision 0.18), but 90\% of the repositories in P2 are
+projects, and P2 holds 90\% of all projects. P3, used only as a check, reduces each group of near-forks and
+templates kept by the planned rule to one repository (identical skill-hash sets, or a Jaccard similarity of at
+least 0.8 with five or more shared hashes).
+
+For each sampled repository, we took the last commit on the default branch before the end of the mining window
+(2026-07-20 22:26 UTC), the \emph{snapshot commit}, and read its recursive tree through the GitHub REST
+API. The tree lists every \code{SKILL.md} path with its git blob SHA, the same hash that GitSkills stores as
+\code{file\_sha}. We count \emph{root skill files}, paths of the form \code{.<agent>/skills/<folder>/SKILL.md}, whose
+\emph{agent directory} is \code{.<agent>}. Because a repository can change while the search is running, we also read
+the tree at the start of the window for the 672 repositories whose snapshot commit fell inside it (after 2026-07-09
+17:26 UTC). A root skill file counts as present throughout only if its path appears in both trees. We matched these
+files by path against every dataset row for the repository, valid or not. A file the dataset lacks is an
+\emph{identical copy} when its blob SHA equals a \code{file\_sha} the dataset holds for the same repository, and
+\emph{missing content} otherwise. Coverage is the share of present files the dataset holds, and a repository is
+\emph{complete} when the dataset holds all of them.
+
+Of the 2,300 repositories, 217 had been deleted, made private or had no commit before the snapshot (8 to 10\% in
+every stratum), and we dropped them. The remaining repositories in each stratum carry its weight (stratum size over
+repositories available). We kept the two trees that the API truncated. We report weighted ratio
+estimates~\cite{cochran1977sampling} with 95\% percentile intervals from 2,000 bootstrap replicates drawn within
+strata~\cite{efron1994introduction}. We fixed the design in our run log before drawing the sample and tested the estimation
+script on synthetic data before its first run.
+
+\subsection{RQ1: Mirrored and diverged skills, measured twice}
+\label{sec:rq1method}
+
+We measured each sampled repository in P2 twice with the same rules, once from its tree at the snapshot and once
+from its dataset rows. Because a tree lists paths but not file contents, we name a skill by its folder, lower-cased,
+on both sides. A name is \emph{mirrored} when it appears in two or more agent directories of one repository, and
+\emph{diverged} when its copies have two or more distinct blob SHAs. Formatting alone can change a hash, so for every
+diverged name we also compared the copies after normalizing line endings and whitespace. We estimate the four shares
+in Table~\ref{tab:estimates} from both versions and compute the paired difference (tree minus dataset) within every
+bootstrap replicate.
+
+\subsection{RQ2: Competing skills}
+\label{sec:rq2method}
+
+Two skills compete when a realistic request exists for which an agent reading only their names and descriptions could reasonably pick either. Our codebook also assigns a relation type: D (duplicate or variant), S (one scope contains the other) or O (partial overlap). The population is the 82,914 catalogs with two or more skills, excluding skills closed to model invocation (2.45\% of skills). Coders see the name and description as written, cut at the 1,536-character product cap.
+
+We stratify candidate pairs by the cosine similarity of description embeddings (all-MiniLM-L6-v2~\cite{reimers2019sentence}) and draw 20 pairs per similarity band, 180 in all. Similarity only decides which pairs are read. It does not identify competition: in an earlier pilot, no similarity band reached 80\% competing pairs.
+
+\textbf{Reliability.} Both coders labeled the 180 pairs independently. Before labeling, we set a threshold of 0.60 on Cohen's $\kappa$~\cite{cohen1960coefficient} for competing versus not competing, the top of the ``moderate'' band~\cite{landis1977measurement}. As a third reader, for comparison only, an LLM (\textbf{[MODEL]}) given only the version-3 codebook and the 180 pairs in their original language labeled the same pairs blind on 2026-10-21; its labels enter no estimate. Because 29 of the 180 pairs (16\%) are not in English, both coders used one shared DeepL translation, and we report $\kappa$ separately for English and translated pairs.
