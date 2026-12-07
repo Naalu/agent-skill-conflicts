@@ -1,4 +1,3 @@
-labelling/validation-200/coder-b.csv: read as Windows-1252, not UTF-8
 1. Agreement between coders (Cohen's kappa, 95% bootstrap interval)
    all                    n=200  agreement 0.85  kappa 0.64 (0.52 to 0.75)
    material translated    n= 24  agreement 0.96  kappa 0.83 (0.00 to 1.00)

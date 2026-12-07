@@ -848,3 +848,23 @@ Validation labels published without notes (2026-12-06)
 - src/validation_agreement.py reads the coders' own files where they exist and the published labels otherwise.
   Check: run from a folder holding only the published files and the redrawn sample, its output is identical to
   results/validation_agreement.txt.
+
+Clean-room run of the README (2026-12-06)
+- A fresh clone of main (2330115) on a separate Linux machine, following README.md: setup, the quick check, steps 1, 2,
+  5 and 10, and the RQ1 draw (step 3 with --draw-only); the GitHub API steps were not run. Results:
+  - uv sync, 4 s; calibration agreement identical to results/calibration_agreement.txt.
+  - Step 1, 13 min; step 5, 2.5 min; size_profile.csv identical to results/size_profile.csv.
+  - Step 2: working_set.parquet holds the same populations and flags as ours (identical digests of P1, P2, both
+    rules, P3, bulk, collection, keyword and fence columns), thresholds identical. Cluster ids differ (the partition
+    is the same; ids are arbitrary). cascade.csv differed in one row: our committed copy was written on 2026-11-03
+    by the version of the script before commit 2ed415a, whose bulk row counted within P2 (0); the current script
+    counts within P1 (3,649 repositories, all over the fence). results/population_cascade.csv now holds the current
+    script's output. No reported figure used the bulk row.
+  - RQ1 draw: the same 2,300 repositories and strata (identical digest).
+  - Validation draw (src/draw_validation_sample.py): different repositories. It samples working_set.parquet in row
+    order, and DuckDB returns that file's rows in no fixed order. The original sample of 2026-11-03 stands; its sid,
+    predicted class, band, weight and rule flags (no repository names) are now committed as
+    labelling/validation-200/sample_flags.csv, and src/validation_agreement.py reads them, so the validation figures
+    reproduce from the repository alone (checked: identical output).
+  - Step 10: identical to results/dataset_scope.txt.
+- README timings corrected from these runs.
