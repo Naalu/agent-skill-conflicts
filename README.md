@@ -62,27 +62,27 @@ skipped.
 
 ### Quick check (about one minute, no download, no token)
 
-RQ2 reliability, from the committed label files:
+Both reliability studies, from the committed label files:
 
 ```bash
 uv run python labelling/agreement.py labelling/calibration-180/coder-a.csv \
     labelling/calibration-180/coder-b.csv labelling/calibration-180/coder-c.csv
+uv run python src/validation_agreement.py
 ```
 
-Compare the output with `results/calibration_agreement.txt`. The script also rewrites
+Compare the first output with `results/calibration_agreement.txt` (RQ2) and the second with
+`results/validation_agreement.txt` (the collection rule, Section III-B). The first script also rewrites
 `labelling/calibration-180/disagreements.csv` with identical content.
 
-### Full pipeline (about 12 GB downloaded in total, none of it kept; about 10,000 GitHub API calls; 4 to 6 hours)
+### Full pipeline (about 12 GB downloaded, none of it kept; about 10,000 GitHub API calls; about 3 to 4 hours, almost all of it API calls)
 
 | # | Command | What it does | Time |
 |---|---|---|---|
-| 1 | `uv run python src/body_scan.py 0 31` | Downloads the 31 artifacts parts one at a time (about 6 GB) and keeps a slim copy without file contents in `data/interim/` | 30 to 90 min |
-| 2 | `uv run python src/build_working_set.py` | Populations P0 to P3 and the collection rules (`data/interim/working_set.parquet`, `cascade.csv`, `thresholds.json`) | a few min |
-| 2a | `uv run python src/draw_validation_sample.py` | Redraws the 200-repository validation sample (seed 20261008) | seconds |
-| 2b | `uv run python src/validation_agreement.py` | Coder agreement and the collection rule against the labels (Section III-B) | about 1 min |
+| 1 | `uv run python src/body_scan.py 0 31` | Downloads the 31 artifacts parts one at a time (about 6 GB) and keeps a slim copy without file contents in `data/interim/` | about 15 min |
+| 2 | `uv run python src/build_working_set.py` | Populations P0 to P3 and the collection rules (`data/interim/working_set.parquet`, `cascade.csv`, `thresholds.json`) | under a minute |
 | 3 | `uv run python src/rq1_tree_sample.py` | Draws the 2,300-repository sample (seed 20261008) and reads each repository's tree at the snapshot commit; pauses once for the hourly API limit | 1.5 to 2 h |
 | 4 | `uv run python src/rq1_estimate.py` | Coverage and RQ1 estimates with bootstrap intervals (Table II) | about 5 min |
-| 5 | `uv run python src/size_test.py profile` | Downloads the parts again for file sizes and keeps a per-size profile | 30 to 90 min |
+| 5 | `uv run python src/size_test.py profile` | Downloads the parts again for file sizes and keeps a per-size profile | about 3 min |
 | 6 | `uv run python src/size_test.py fetch` | File sizes from each sampled repository's tree, one call each | about 40 min |
 | 7 | `uv run python src/size_test.py analyze` | The size test (Section IV-B) | seconds |
 | 8 | `uv run python src/drift_check.py fetch` | Downloads both copies of every diverged skill, one call per blob | about 30 min |
@@ -94,10 +94,16 @@ Then compare `results/` with the committed copy, for example with `git diff resu
 
 **Expect small differences.** Steps 3, 6 and 8 read GitHub as it is today. Repositories deleted or made private
 since our runs (2026-11-17 to 2026-12-01) drop out, so counts of available repositories and the last digit of some
-estimates can move. Everything read from the dataset (steps 1, 2, 2a, 2b, 5, 10) and the sample draws are exact.
+estimates can move. Everything read from the dataset (steps 1, 2, 5, 10) and the RQ1 sample draw in step 3 are exact:
+on a fresh clone they reproduce the committed files byte for byte. Download times were measured on a cloud machine;
+a home connection may be slower.
 
 ### Steps not needed to reproduce the figures
 
+- **Drawing the validation sample** (`src/draw_validation_sample.py`). It draws from `working_set.parquet` in row
+  order, and DuckDB returns that file's rows in no fixed order, so a fresh draw picks different repositories. The
+  quick check therefore reads the drawn sample's rule flags from `labelling/validation-200/sample_flags.csv` (no
+  repository names). The RQ1 draw sorts by repository first and is exact.
 - **Building coders' material** (`src/build_validation_material.py`, `src/drift_check.py sample`, `translate`). This
   needs a DeepL key, and the result only matters to coders. It is not needed to reproduce any figure.
 

@@ -10,7 +10,9 @@ Inputs (none committed):
                                                       committed) are read instead and give the same results
   labelling/validation-200/resolved.csv               optional: sid, label for every sid the coders disagree on,
                                                       settled together after both files exist
-  data/private/validation/sample.parquet              sid, pred, band, weight (src/draw_validation_sample.py)
+  labelling/validation-200/sample_flags.csv           sid, pred, band, weight and the rule flags of the drawn sample
+                                                      (committed; from data/private/validation/sample.parquet, which
+                                                      names repositories)
   labelling/validation-200/material_languages.csv     which material files carry a translation (committed copy of
                                                       data/private/validation/material_languages.csv)
 
@@ -49,7 +51,7 @@ def read_coder(path: str) -> pd.Series:
         d = pd.read_csv(path, dtype={"sid": int}, encoding="utf-8")
     except UnicodeDecodeError:
         d = pd.read_csv(path, dtype={"sid": int}, encoding="cp1252")
-        print(f"{path}: read as Windows-1252, not UTF-8")
+        print(f"{path}: read as Windows-1252, not UTF-8", file=sys.stderr)
     d["label"] = d["label"].astype(str).str.strip().str.lower()
     bad = d.loc[~d.label.isin(LABELS), "sid"].tolist()
     if bad:
@@ -99,7 +101,7 @@ def main(base: str = ".") -> None:
     os.chdir(base)
     a = read_coder(label_file("a"))
     b = read_coder(label_file("b"))
-    s = pd.read_parquet("data/private/validation/sample.parquet").set_index("sid")
+    s = pd.read_csv(f"{DIR}/sample_flags.csv", dtype={"sid": int}).set_index("sid")
     missing = sorted(set(s.index) - set(a.index) | set(s.index) - set(b.index))
     if missing:
         sys.exit(f"labels missing for sids {missing[:20]} ({len(missing)} in all)")

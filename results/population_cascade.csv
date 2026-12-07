@@ -10,4 +10,4 @@ P1 non-fork,120926,803979,fork = true removed
 P2 project repositories,105182,317297,P1 minus collection rules
 P2 with Gao rules only,108845,328544,sensitivity
 P3 clusters collapsed,93017,289904,identical fingerprint or Jaccard>=0.8 with >=5 shared
-bulk flag (within P2),0,0,"sensitivity, not excluded"
+bulk flag (within P1; all are over the fence),3649,143401,"sensitivity, not excluded"

@@ -43,7 +43,7 @@ CALIBRATION = [f"labelling/calibration-180/coder-{c}.csv" for c in "abc"]
 RUNS = [
     ("drift_classes.txt", [PY, "src/drift_check.py", "classify"], ["data/private/rq1/per_repo.csv", "data/private/drift/blobs"]),
     ("validation_agreement.txt", [PY, "src/validation_agreement.py"],
-     ["labelling/validation-200/resolved.csv", "data/private/validation/sample.parquet"]),
+     ["labelling/validation-200/resolved.csv", "labelling/validation-200/sample_flags.csv"]),
     ("dataset_scope.txt", [PY, "src/dataset_scope.py"], ["data/interim/slim", "data/interim/size_profile.csv"]),
 ]
 REPO_TOKEN = re.compile(r"[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+")
