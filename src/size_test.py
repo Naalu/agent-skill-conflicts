@@ -32,7 +32,8 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-BASE = "https://huggingface.co/datasets/mvaccargiu/gitskills/resolve/main/data/artifacts"
+REVISION = "ebab17454a7c236f8f26b183567f1a126f42e3f8"  # as in src/body_scan.py
+BASE = f"https://huggingface.co/datasets/mvaccargiu/gitskills/resolve/{REVISION}/data/artifacts"
 PARTS = 31
 WORK = "data/interim/size_parts"
 PROFILE = "data/interim/size_profile.csv"

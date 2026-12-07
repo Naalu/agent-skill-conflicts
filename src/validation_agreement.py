@@ -5,11 +5,14 @@ Implements the run-log entries "Amendment to the validation design" (2026-11-02)
 real labels were compared.
 
 Inputs (none committed):
-  labelling/validation-200/coder-a.csv, coder-b.csv   sid, label (project / collection / other), notes
+  labelling/validation-200/coder-a.csv, coder-b.csv   sid, label (project / collection / other), notes; private.
+                                                      Without them, labels-a.csv and labels-b.csv (sid, label only,
+                                                      committed) are read instead and give the same results
   labelling/validation-200/resolved.csv               optional: sid, label for every sid the coders disagree on,
                                                       settled together after both files exist
   data/private/validation/sample.parquet              sid, pred, band, weight (src/draw_validation_sample.py)
-  data/private/validation/material_languages.csv      which material files carry a translation
+  labelling/validation-200/material_languages.csv     which material files carry a translation (committed copy of
+                                                      data/private/validation/material_languages.csv)
 
 What it reports:
   1. Cohen's kappa over the three labels, with a 95% bootstrap interval (2,000 resamples of repositories, seed
@@ -85,16 +88,23 @@ def rule_metrics(df: pd.DataFrame, predicted_collection: pd.Series, ref: pd.Seri
     return out
 
 
+def label_file(coder: str) -> str:
+    """The coder's own file where it exists (private: its notes can name repositories); otherwise the published copy
+    with sid and label only, written from it by the run-log entry of 2026-12-06."""
+    own = f"{DIR}/coder-{coder}.csv"
+    return own if os.path.exists(own) else f"{DIR}/labels-{coder}.csv"
+
+
 def main(base: str = ".") -> None:
     os.chdir(base)
-    a = read_coder(f"{DIR}/coder-a.csv")
-    b = read_coder(f"{DIR}/coder-b.csv")
+    a = read_coder(label_file("a"))
+    b = read_coder(label_file("b"))
     s = pd.read_parquet("data/private/validation/sample.parquet").set_index("sid")
     missing = sorted(set(s.index) - set(a.index) | set(s.index) - set(b.index))
     if missing:
         sys.exit(f"labels missing for sids {missing[:20]} ({len(missing)} in all)")
     df = s.join(a.rename("a")).join(b.rename("b"))
-    lang = pd.read_csv("data/private/validation/material_languages.csv").set_index("sid")
+    lang = pd.read_csv(f"{DIR}/material_languages.csv").set_index("sid")
     df["translated"] = (lang.translated_description | lang.translated_readme).reindex(df.index).fillna(False)
 
     rng = np.random.default_rng(SEED)

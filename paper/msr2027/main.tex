@@ -27,7 +27,7 @@ Agent skills are instruction files that coding agents choose from by name and de
 between repositories and between the directories that different agents read. We set out to measure, on GitSkills
 (July 2026 snapshot, Zenodo 10.5281/zenodo.21875637), how often a repository gives its agents different copies of one
 skill. Before counting, we read a stratified sample of 2,300 repositories from GitHub as they stood when the dataset
-was mined. In project repositories the dataset holds 54.3\% of the skill files present throughout its mining window
+was mined. In project repositories, which use skills rather than publish them, the dataset holds 54.3\% of the skill files present throughout its mining window
 (95\% CI 51.3 to 57.5), and half of these repositories are incomplete. Files at sizes where the 1,000-result cap
 of code search binds are missing more often (78\% against 42\%), but files are missing at every size, so the cap
 explains only part of the loss. Measured on the same repositories, the dataset
@@ -69,24 +69,20 @@ work.
 
 \section{Discussion}
 \label{sec:discussion}
-On GitHub, about one project repository in nine mirrors a skill across agent directories, and more than a
-third of those give two agents different copies of it. In the dataset, mirroring looks about a third rarer,
-while the share of mirrored names that diverge is about the same. The gap therefore matters most for questions about
-how common something is within repositories (how many directories, how many skills in one list, whether a repository
+The missing files matter most for questions about
+how common something is within repositories (how many directories, how many skills in one catalog, whether a repository
 mirrors at all) and least for rates among the files the dataset does hold. For RQ2, the labels are reliable enough to
 measure competition, but the measurement needs the same rebuilt catalogs.
 
-\textbf{For users of GitSkills.} A study that counts within repositories, such as catalog sizes, mirroring or
-competing skills in one list, should measure its sample from git trees at the snapshot, as we did, or apply the
+\textbf{For users of GitSkills.} A study that counts within repositories, such as catalog sizes, mirroring or competing skills in one catalog, should measure its sample from git trees at the snapshot, as we did, or apply the
 repair first; either costs two REST calls per repository. A study of individual files, such as their content or
 quality, is affected through which files were lost; we have not tested whether lost files differ from held ones.
 
-\textbf{Limitations.} We measured SKILL.md files under root agent directories on the default branch only, so files
-elsewhere in a repository and on other branches are not counted. We cannot measure repositories that the search
+\textbf{Limitations.} We measured SKILL.md files under root agent directories on the default branch only, so files elsewhere in a repository and on other branches are not counted. Our frame leaves out the 55\% of GitSkills repositories that have no skill under a root agent directory; they hold 66\% of its rows. We cannot measure repositories that the search
 never returned; the dataset may be missing whole repositories as well as files within them. RQ1 names a skill by its
 folder because trees carry no file contents, and folder and front-matter names differ in 24.3\% of valid occurrences.
 Of the sampled repositories, 8 to 10\% per stratum were unavailable, and we assume they resemble the rest of their
-stratum. A different blob SHA is an upper bound on meaningful divergence.
+stratum. A body difference can still be agent-specific rewording rather than a change in what the agent does.
 
 \section{Ethics}
 \label{sec:ethics}
@@ -95,8 +91,7 @@ stratum. A different blob SHA is an upper bound on meaningful divergence.
 We used only public data and the documented GitHub REST API, within its rate limits. Repository names stay out of
 this paper and our replication package, which holds code and aggregate results but no skill text, so no skill author
 can be identified from either. Both coders are authors of this paper, and no other people took part. After the review period
-we will send the dataset's authors the reproduction and the repair script described here, so that the gap can be
-closed for every user of the dataset.
+we will send the dataset's authors the reproduction and the repair script described here.
 
 \section{Conclusion}
 \label{sec:conclusion}

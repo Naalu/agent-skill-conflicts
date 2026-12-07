@@ -22,7 +22,9 @@ import time
 
 import duckdb
 
-BASE = "https://huggingface.co/datasets/mvaccargiu/gitskills/resolve/main/data"
+# Pinned to the Hugging Face revision used for the paper (2026-09-11; data files unchanged since 2026-08-10).
+REVISION = "ebab17454a7c236f8f26b183567f1a126f42e3f8"
+BASE = f"https://huggingface.co/datasets/mvaccargiu/gitskills/resolve/{REVISION}/data"
 OUT = "data/interim/body_flags"
 SLIM = "data/interim/slim"
 REPOS = "data/interim/repos.parquet"

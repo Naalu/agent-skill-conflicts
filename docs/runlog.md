@@ -747,3 +747,104 @@ Size test: result (2026-11-30)
 - Consequence for the paper, as the design requires: the cause is stated as partly the cap, with the rest
   unexplained; untested candidates are size ranges cut off at 1,000 because total_count was too low to trigger a
   split, and the four crashed mining runs. The coverage estimates and the repair do not depend on the cause.
+
+Drift check: design (2026-11-30, before any skill content is fetched)
+- Question: how much of the divergence measured in RQ1 (23.5% of mirrored names in project repositories, from the
+  trees) is formatting, and how much would make two agents act differently? The paper calls a different blob SHA an
+  upper bound on meaningful change; this check measures how far above it is.
+- Population: every diverged mirrored name (same folder name, lower-cased, in two or more root agent directories
+  of one repository, with two or more distinct blob SHAs) in the tree version of the RQ1 sample, in the P2 fallback
+  domain: 881 names in 1,880 repositories, holding 1,626 distinct blobs (counted from the cached trees; no content
+  read). Weights are the repository weights of src/rq1_estimate.py.
+- Stage 1, fetch (src/drift_check.py fetch; needs GITHUB_TOKEN): each distinct blob through the REST blobs endpoint,
+  one call per blob, kept in data/private/drift/blobs/ (not committed). Blobs that cannot be fetched are counted and
+  their names reported as unavailable.
+- Stage 2, automatic classes (src/drift_check.py classify), for each name, comparing every distinct copy with the
+  copy in the alphabetically first agent directory and keeping the most severe result:
+    1 line endings or trailing whitespace: equal after CRLF and CR become LF, a leading byte-order mark is dropped,
+      trailing whitespace is removed from each line and trailing blank lines from the end;
+    2 whitespace or wrapping: equal after every run of whitespace becomes one space;
+    3 front matter only: the bodies (text after a closing --- of a leading YAML block) are equal after step 2;
+    4 body differs: anything else.
+  Reported: the weighted share of diverged names in each class, with 95% intervals from 2,000 bootstrap replicates
+  within strata (seed 20261008), and the implied share of mirrored names whose copies differ in class 3 or 4.
+- Stage 3, human labels (src/drift_check.py sample): 60 names drawn by simple random sampling (seed 20261008) from
+  the names in class 4. Material for each: the name, the two agent directories compared (the alphabetically first
+  two with distinct SHAs), and a unified diff of the two files. Material quotes skill text and stays out of git
+  (labelling/drift-60/material/). Two coders label each name independently, from the material only:
+    substantive: following one copy instead of the other would make the agent do something different (a step,
+      command, rule, condition, scope or example that changes what is done is added, removed or changed);
+    adapted: the same steps rewritten for a different agent or location (tool names, product names, paths,
+      invocation syntax);
+    cosmetic: the same meaning (wording, typos, formatting, order with no effect, links, metadata).
+  A pair with differences of several kinds takes the most serious label (substantive, then adapted, then
+  cosmetic). Disagreements are settled together afterwards in resolved.csv, as for the validation.
+- Stage 4 (src/drift_check.py agreement): Cohen's kappa with a bootstrap interval; the weighted share of each label
+  among class-4 names (repository weights, bootstrap over sampled names); and the share of all diverged names that
+  are substantive, as the class-4 share times the substantive share, with an interval from the product of
+  independent bootstrap replicates. Descriptive; no threshold.
+
+Drift check: automatic result (2026-11-30)
+- src/drift_check.py fetch: 1,610 of 1,626 blobs; 16 returned 404 (repositories deleted or made private since
+  2026-11-17), which leaves out 8 of the 881 diverged names.
+- classify, 873 names (unweighted: class 1, 15; class 2, 23; class 3, 60; class 4, 775). Weighted share of diverged
+  names, 95% intervals: line endings or trailing whitespace 0.014 (0.003 to 0.031); whitespace or wrapping 0.021
+  (0.002 to 0.048); front matter only 0.081 (0.033 to 0.141); body differs 0.884 (0.822 to 0.939).
+- Of mirrored names in project repositories, 0.206 (0.169 to 0.248) have copies whose bodies differ, against 0.235
+  with any difference in blob SHA (entry of 2026-11-30, P2 fallback). Formatting and front matter account for about
+  3 points of the 23.5.
+- sample: 60 names drawn from the 775 in class 4; material in labelling/drift-60/material/ (not committed), blank
+  sheet labelling/drift-60/sheet.csv. Labelling has not started.
+
+Drift check: amendment (2026-12-01, before any pair is labelled), from the lessons of the validation's first round
+- Translation: in 4 of the 60 pairs (04, 32, 42, 51) more than 5% of the letters in changed lines are not Latin
+  (Hangul, CJK, Japanese kana). src/drift_check.py translate appends a DeepL EN-US translation of the lines only in
+  the first copy and of the lines only in the second, below the diff, for every pair over that 5% mark, as the
+  validation material did. Coders read both and translate nothing themselves.
+- Guide, version 2 (labelling/drift-60/README.md): ordered decision steps, a tie-breaker (run both copies on the same
+  request in the same repository; would the commands run, files written or answer given differ in anything but
+  names and paths?), and rules for diffs over 100 changed lines (12 pairs, 2 cut at 400) and for diffs of 5 lines or
+  fewer (10 pairs). The labels and their definitions are unchanged.
+- Calibration: src/drift_check.py practice draws 5 further class-4 names, outside the 60 (seed 20261009), with
+  material in labelling/drift-60/material/practice/. Both coders label them together before labelling the 60. The
+  guide may be changed after calibration and before the 60 are labelled; any change is logged here. Practice labels
+  are not used in any estimate.
+
+Dataset scope and July bucket sizes: design (2026-12-03)
+- Two descriptive counts from the dataset alone, for the limitations and the cause section. No sample, no weights,
+  no threshold. Both were first seen in an exploratory check on 2026-12-02 that was not logged; this entry fixes
+  their definitions before src/dataset_scope.py computes them for the paper.
+- Scope: among all GitSkills repositories, the number (and share of the 282,200) with no dataset row, valid or not,
+  whose path matches .<agent>/skills/<folder>/SKILL.md at the repository root, and the number (and share of the
+  3,797,117) of rows they hold. P1 is drawn only from repositories with such a path, so these repositories lie
+  outside every estimate in the paper.
+- July bucket sizes: from data/interim/size_profile.csv (size test, stage 1), the byte sizes whose dataset
+  occurrences exceed 1,000, the largest count among them, and the sum of occurrences above 1,000. The dataset is a
+  lower bound on what was on GitHub, so each such size held more files in July than one query can return.
+- The 2026-12-02 check also split the sampled trees by where SKILL.md files sit (root agent directory, deeper
+  layouts, plugin-style folders). It changes no conclusion (the dataset holds files outside root agent directories
+  at similar or lower rates) and is not reported.
+
+Dataset scope and July bucket sizes: result (2026-12-03, src/dataset_scope.py)
+- 154,393 of 282,200 repositories (54.7%) have no root skill path; they hold 2,499,156 of 3,797,117 rows (65.8%).
+- Six sizes hold more than 1,000 dataset occurrences: 4,440 bytes (1,622), 7,068 (1,607), 3,913 (1,545),
+  4,201 (1,542), 3,366 (1,355) and 18,676 (1,124); 2,795 occurrences lie above 1,000 at those sizes.
+
+Replication package: results export and pinned dataset revision (2026-12-06)
+- src/export_results.py copies the aggregate outputs behind the paper's figures into results/ (committed), reruns
+  the steps that only print (drift classes, validation agreement, calibration agreement, dataset scope) and saves
+  their output, drops largest_repo from thresholds.json, and fails if any file in results/ matches a repository
+  name in the dataset. First run: every figure in results/ matches the entries above; name check passed.
+- src/body_scan.py and src/size_test.py now download Hugging Face revision ebab17454a7c (2026-09-11) instead of
+  main. It is the revision every earlier download used: the dataset's data files have not changed since
+  2026-08-10, and the two later commits edit only its README.
+
+Validation labels published without notes (2026-12-06)
+- So that the validation figures can be reproduced from the repository, labelling/validation-200/labels-a.csv and
+  labels-b.csv hold each coder's sid and label only, written from coder-a.csv and coder-b.csv through read_coder
+  (labels trimmed and lower-cased; the coders' files are unchanged and stay private because their notes can name
+  repositories). labelling/validation-200/material_languages.csv is a copy of
+  data/private/validation/material_languages.csv (sid and detected languages; no repository names).
+- src/validation_agreement.py reads the coders' own files where they exist and the published labels otherwise.
+  Check: run from a folder holding only the published files and the redrawn sample, its output is identical to
+  results/validation_agreement.txt.

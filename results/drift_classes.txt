@@ -1,0 +1,12 @@
+881 diverged names (per_repo.csv counts 881); 8 with a copy that could not be fetched, left out
+unweighted counts by class: 1: 15, 2: 23, 3: 60, 4: 775
+
+                                                   share  estimate  ci_low  ci_high
+of diverged names: 1 line endings or trailing whitespace     0.014   0.003    0.031
+             of diverged names: 2 whitespace or wrapping     0.021   0.002    0.048
+                  of diverged names: 3 front matter only     0.081   0.033    0.141
+                       of diverged names: 4 body differs     0.884   0.822    0.939
+of mirrored names: front matter or body differs (3 or 4)     0.225   0.183    0.272
+                     of mirrored names: body differs (4)     0.206   0.169    0.248
+
+written: data/private/drift/classes.csv (private)

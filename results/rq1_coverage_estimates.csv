@@ -1,0 +1,73 @@
+measure,domain,version,estimate,ci_low,ci_high,repositories
+share of repositories with two or more agent directories,P2,tree,0.1470887546815444,0.13368693823807445,0.1609938679447644,1814
+share of repositories with a mirrored name,P2,tree,0.11025256226625421,0.09892805011532027,0.12256805809031512,1814
+share of repositories with a mirrored name that have a diverged name,P2,tree,0.38149545354617675,0.32723512185752524,0.4417547028758648,631
+share of mirrored names that are diverged,P2,tree,0.23473261150262267,0.19212720293383448,0.2818742059424941,631
+share of repositories with two or more agent directories,P2,ds,0.09435446008427434,0.09242075640318684,0.09693273165905766,1814
+share of repositories with a mirrored name,P2,ds,0.0704316696675308,0.06728810652456525,0.07359148445722662,1814
+share of repositories with a mirrored name that have a diverged name,P2,ds,0.3233666407126606,0.28458042668207223,0.3614733860920899,556
+share of mirrored names that are diverged,P2,ds,0.247088766049349,0.20206943560928126,0.2959117125769793,556
+share of repositories with two or more agent directories,P2 fallback,tree,0.1434884311508945,0.1302694924998247,0.15677681168034527,1880
+share of repositories with a mirrored name,P2 fallback,tree,0.10742040384852361,0.09643130369757373,0.11961133703416901,1880
+share of repositories with a mirrored name that have a diverged name,P2 fallback,tree,0.3826796831355912,0.32767585650823466,0.4436415192559288,633
+share of mirrored names that are diverged,P2 fallback,tree,0.23523662420553426,0.19255498419139458,0.282203452695306,633
+share of repositories with two or more agent directories,P2 fallback,ds,0.09154874901014884,0.08947715285937821,0.09411865105295163,1880
+share of repositories with a mirrored name,P2 fallback,ds,0.06847340736002912,0.06530301243050496,0.07194368711295411,1880
+share of repositories with a mirrored name that have a diverged name,P2 fallback,ds,0.32083191508275083,0.28344540267458135,0.35911955134641477,557
+share of mirrored names that are diverged,P2 fallback,ds,0.246406883896145,0.20143584845717336,0.2952490541285181,557
+share of repositories with two or more agent directories,P3,tree,0.1314330368022902,0.11922216046014977,0.1441468929775002,1619
+share of repositories with a mirrored name,P3,tree,0.09625990597226136,0.08627549603033047,0.10812635549677274,1619
+share of repositories with a mirrored name that have a diverged name,P3,tree,0.4432071494274695,0.38284516276046154,0.5080815061550752,524
+share of mirrored names that are diverged,P3,tree,0.2723775310416312,0.22402111828469146,0.32594102754385484,524
+share of repositories with two or more agent directories,P3,ds,0.09175275282423304,0.08792716021706526,0.09570623211697953,1619
+share of repositories with a mirrored name,P3,ds,0.06608081944283074,0.061924874838954494,0.070073131225306,1619
+share of repositories with a mirrored name that have a diverged name,P3,ds,0.36477632691537276,0.3220591913508543,0.4098612049828835,465
+share of mirrored names that are diverged,P3,ds,0.2731988487132467,0.22300233382305526,0.32952707351969956,465
+share of repositories with two or more agent directories,P2 without bulk,tree,0.1470887546815444,0.13368693823807445,0.1609938679447644,1814
+share of repositories with a mirrored name,P2 without bulk,tree,0.11025256226625421,0.09892805011532027,0.12256805809031512,1814
+share of repositories with a mirrored name that have a diverged name,P2 without bulk,tree,0.38149545354617675,0.32723512185752524,0.4417547028758648,631
+share of mirrored names that are diverged,P2 without bulk,tree,0.23473261150262267,0.19212720293383448,0.2818742059424941,631
+share of repositories with two or more agent directories,P2 without bulk,ds,0.09435446008427434,0.09242075640318684,0.09693273165905766,1814
+share of repositories with a mirrored name,P2 without bulk,ds,0.0704316696675308,0.06728810652456525,0.07359148445722662,1814
+share of repositories with a mirrored name that have a diverged name,P2 without bulk,ds,0.3233666407126606,0.28458042668207223,0.3614733860920899,556
+share of mirrored names that are diverged,P2 without bulk,ds,0.247088766049349,0.20206943560928126,0.2959117125769793,556
+share of repositories with two or more agent directories,P2 without truncated trees,tree,0.14727861681720097,0.13372067065040202,0.16125184863544767,1812
+share of repositories with a mirrored name,P2 without truncated trees,tree,0.1103948762519753,0.09899992398162617,0.12267257933508789,1812
+share of repositories with a mirrored name that have a diverged name,P2 without truncated trees,tree,0.38149545354617675,0.32723512185752524,0.4417547028758648,631
+share of mirrored names that are diverged,P2 without truncated trees,tree,0.23473261150262267,0.19212720293383448,0.2818742059424941,631
+share of repositories with two or more agent directories,P2 without truncated trees,ds,0.09447625280282111,0.09254005309740182,0.09693273165905766,1812
+share of repositories with a mirrored name,P2 without truncated trees,ds,0.07052258285290577,0.06744049247542823,0.07367067898895785,1812
+share of repositories with a mirrored name that have a diverged name,P2 without truncated trees,ds,0.3233666407126606,0.28458042668207223,0.3614733860920899,556
+share of mirrored names that are diverged,P2 without truncated trees,ds,0.247088766049349,0.20206943560928126,0.2959117125769793,556
+file coverage,P1,coverage,0.6256491844984612,0.539613251177588,0.6772482331476299,2001
+share of repositories complete,P1,coverage,0.4629175017161535,0.43842517620136223,0.4878327408596852,2001
+share of missing files that are identical copies,P1,coverage,0.10051718092928767,0.039700283652663336,0.20216039724590898,1269
+file coverage,P2,coverage,0.5417266646854967,0.5118416763092762,0.5746080840351032,1746
+share of repositories complete,P2,coverage,0.49945611362486525,0.47313248338533337,0.5274837057316826,1746
+share of missing files that are identical copies,P2,coverage,0.07037001095839181,0.05179525685610309,0.0930007988552176,1069
+file coverage,P2 fallback,coverage,0.542530836102654,0.5128267561274553,0.5746792098855799,1806
+share of repositories complete,P2 fallback,coverage,0.5011546808562893,0.4754843635767431,0.5279076507318621,1806
+share of missing files that are identical copies,P2 fallback,coverage,0.06893416892503844,0.0507066997435628,0.09147925008085331,1096
+file coverage,P1 without truncated trees,coverage,0.6254779901202506,0.5393267228103084,0.6772044587856205,1999
+share of repositories complete,P1 without truncated trees,coverage,0.4622884703999178,0.43726637631013293,0.4873715873714579,1999
+share of missing files that are identical copies,P1 without truncated trees,coverage,0.10051718092928767,0.039700283652663336,0.20216039724590898,1269
+share of repositories with two or more agent directories,P2,tree minus ds,0.052734294597270054,0.03921794347395616,0.06655835118925264,1814
+share of repositories with a mirrored name,P2,tree minus ds,0.039820892598723415,0.02919404645795887,0.05219818765221122,1814
+share of repositories with a mirrored name that have a diverged name,P2,tree minus ds,0.058128812833516175,0.0041949124033095146,0.11756372800701338,631
+share of mirrored names that are diverged,P2,tree minus ds,-0.012356154546726339,-0.059099710526198716,0.03308744974755832,631
+share of repositories with two or more agent directories,P2 fallback,tree minus ds,0.05193968214074565,0.03914794545506287,0.0648742047254097,1880
+share of repositories with a mirrored name,P2 fallback,tree minus ds,0.03894699648849449,0.028416753140375017,0.05069263457080941,1880
+share of repositories with a mirrored name that have a diverged name,P2 fallback,tree minus ds,0.06184776805284037,0.007616911803998906,0.120552949320427,633
+share of mirrored names that are diverged,P2 fallback,tree minus ds,-0.011170259690610751,-0.057630643531782516,0.03404861998572151,633
+share of repositories with two or more agent directories,P3,tree minus ds,0.039680283978057174,0.027965118964950166,0.05230207029791807,1619
+share of repositories with a mirrored name,P3,tree minus ds,0.030179086529430618,0.02076054414222076,0.04153936160057555,1619
+share of repositories with a mirrored name that have a diverged name,P3,tree minus ds,0.07843082251209677,0.019742328265449284,0.13893455369150554,524
+share of mirrored names that are diverged,P3,tree minus ds,-0.0008213176716154735,-0.05093645109581982,0.04892543171908782,524
+share of repositories with two or more agent directories,P2 without bulk,tree minus ds,0.052734294597270054,0.03921794347395616,0.06655835118925264,1814
+share of repositories with a mirrored name,P2 without bulk,tree minus ds,0.039820892598723415,0.02919404645795887,0.05219818765221122,1814
+share of repositories with a mirrored name that have a diverged name,P2 without bulk,tree minus ds,0.058128812833516175,0.0041949124033095146,0.11756372800701338,631
+share of mirrored names that are diverged,P2 without bulk,tree minus ds,-0.012356154546726339,-0.059099710526198716,0.03308744974755832,631
+share of repositories with two or more agent directories,P2 without truncated trees,tree minus ds,0.05280236401437986,0.03925499244944628,0.06671422421243409,1812
+share of repositories with a mirrored name,P2 without truncated trees,tree minus ds,0.03987229339906953,0.02921173691514376,0.05223175691190187,1812
+share of repositories with a mirrored name that have a diverged name,P2 without truncated trees,tree minus ds,0.058128812833516175,0.0041949124033095146,0.11756372800701338,631
+share of mirrored names that are diverged,P2 without truncated trees,tree minus ds,-0.012356154546726339,-0.059099710526198716,0.03308744974755832,631
