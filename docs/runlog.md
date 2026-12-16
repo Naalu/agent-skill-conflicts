@@ -868,3 +868,71 @@ Clean-room run of the README (2026-12-06)
     reproduce from the repository alone (checked: identical output).
   - Step 10: identical to results/dataset_scope.txt.
 - README timings corrected from these runs.
+
+Advisor review: tree completeness and symlink screen, quick versions: design (2026-12-15)
+- Two checks asked for in review, from data already on disk (no new API calls). Descriptive; no threshold. Exact
+  versions (a first-parent walk for the snapshot commit; file modes from the trees) need new API calls and get
+  their own entry.
+- Tree completeness: over the available sampled repositories (all, and P2 fallback), dataset rows, valid or not,
+  whose path is a root skill path, counted by whether the path is in the snapshot-end tree, only in the
+  window-start tree, or in neither. Weighted share in neither. A dataset row cannot exist for a file that was never
+  on the default branch, so rows in neither tree measure how far our trees fall short of what the search saw
+  (wrong snapshot commit, truncated tree) plus files added and removed inside the window.
+- Symlink screen: git stores a symlink as a blob holding its target path, and the tree fetch kept no file modes. A
+  blob is a symlink candidate when it is one line of at most 255 bytes with no spaces that contains "/" or ends in
+  ".md". (a) Among the 1,610 drift blobs: candidates, the diverged names with a candidate copy, and their automatic
+  classes. (b) Among all root skill files present throughout (sizes from data/private/rq1/sizes): files of at most
+  255 bytes, by whether the dataset holds them, as an upper bound on symlinks in the coverage denominator, since no
+  content is on disk for those.
+
+Advisor review: tree completeness and symlink screen, quick versions: result (2026-12-15)
+- Tree completeness: of 25,230 dataset rows with a root skill path in the 2,083 available repositories, 25,098 are
+  in the snapshot-end tree, 69 only in the window-start tree and 63 in neither (10 repositories; one holds 38).
+  Weighted share in neither: 0.23% (P2 fallback: 23 of 9,784 rows in 8 repositories, 0.18%).
+- Symlink screen (a): 6 of the 1,610 drift blobs are candidates, each a relative path of the form
+  ../../../.<agent>/skills/<folder>/SKILL.md. They touch 6 of the 881 diverged names (weighted 1.4%), all in
+  class 4 (body differs); no name has only candidate copies. Share of mirrored names diverged: 0.235 as reported,
+  0.233 with those 6 names removed from numerator and denominator.
+- Symlink screen (b): files of at most 255 bytes are 523 of 17,897 root skill files present throughout in P2
+  fallback (weighted 1.7%; 154 held, 369 missing). Coverage over the files with a recorded size is 0.542; without
+  those small files, 0.546. An upper bound: most files this small need not be symlinks.
+- Not covered: a symlinked directory (for example .agents/skills pointing at .claude/skills) appears in a tree as
+  one blob with no SKILL.md paths beneath it, so such mirrors are counted neither by us nor by the dataset.
+
+Advisor review: snapshot commit, first-parent check: design (2026-12-15, before the script is run)
+- Concern: src/rq1_tree_sample.py takes the first result of commits?until=<window end>, which is the newest commit
+  by date among the ancestors of today's default-branch head. A commit made on a side branch before the window end
+  and merged afterwards would be picked although it was not on the default branch at the snapshot.
+- Check (src/snapshot_commit_check.py), every sampled repository with a cached snapshot commit: list the commits
+  reachable from today's head with a date after the window end (commits?since=, up to 20 pages of 100), then walk
+  first parents from the head until the first commit not in that list, i.e. dated at or before the window end.
+  That commit is the first-parent snapshot. Where it differs from the cached commit, fetch its tree and compare the
+  root skill files (path and blob SHA) with the cached tree.
+- Report: repositories checked, gone, over the page limit (undetermined), same commit, different commit with the
+  same root skill files, different commit with different root skill files; weighted shares for P2 fallback. If the
+  last share is not negligible, coverage and RQ1 are recomputed with the first-parent trees.
+- Cannot detect: history rewritten by force-push since July, and a default branch that was renamed or switched.
+
+Repair: validation on the cached trees: design (2026-12-15)
+- The repair (src/repair.py): for a repository, the tree at the snapshot commit gives every path whose file name is
+  SKILL.md in any letter case, with its blob SHA; each is a row (repository, path, file_sha). A row the dataset lacks
+  is added; a row whose SHA the dataset holds anywhere needs no download; a new SHA is downloaded once.
+- Validation, offline, on the 2,083 available sampled repositories (snapshot-end trees; all paths, not only root
+  agent directories): (1) of the dataset's rows for them, the share the repair reproduces by path, and by path and
+  SHA; (2) rows the repair adds, split into SHA already in the dataset (any repository) and new SHA, and the number
+  of distinct new SHAs, which is the number of blob downloads; (3) API calls: two per repository (commit, tree),
+  plus one per distinct new SHA; trees the API truncated are counted and not expanded; (4) weighted calls per
+  repository in P1, for a cost estimate that includes downloads. Descriptive; no threshold.
+- Fields the repair cannot rebuild from a tree are listed from the dataset's schema, not computed.
+
+Repair: validation on the cached trees: result (2026-12-15, src/repair.py validate)
+- 2,083 repositories; 2 trees truncated by the API (not expanded).
+- All sampled: the dataset holds 30,033 rows for them; the repair reproduces 29,827 by path (99.3%) and 29,408 by
+  path and SHA (97.9%; the rest changed between the search and the window end, or are the rows outside our trees
+  noted on 2026-12-15). It adds 21,675 rows; 17,892 (82.5%) carry a SHA the dataset already holds, and the others
+  need 3,257 blob downloads. Weighted per repository in P1: 8.39 rows added, 1.44 downloads, 3.44 calls including
+  the two for commit and tree; 60.2% of repositories need no download.
+- P2 fallback (1,880): 12,729 dataset rows, 98.8% reproduced by path, 96.6% by path and SHA; 12,447 rows added,
+  79.5% with a known SHA, 2,117 downloads; per repository 4.35 rows, 0.99 downloads, 2.99 calls; 64.0% need none.
+- The earlier cost of two calls per repository left out the downloads. At 3.44 calls, the 120,926 P1 repositories
+  take about 416,000 calls; the sample says nothing about repositories outside P1.
