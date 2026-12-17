@@ -998,3 +998,23 @@ Advisor review: snapshot commit, first-parent check: result (2026-12-17, src/sna
   a mirrored name (tree) 10.7, 10.8, 10.8; mirrored names diverged (tree) 23.5, 23.6, 22.7, (dataset) 24.6, 24.4,
   23.8; tree minus dataset for a mirrored name +3.9 in all three. No estimate moves by more than 0.8 points and
   every interval overlaps the published one almost entirely.
+
+Snapshot commit: refetch of the first-parent trees: design (2026-12-17, before the fetch)
+- For the 26 repositories whose first-parent snapshot has different root skill files, src/snapshot_commit_check.py
+  refetch reads the tree at the first-parent commit and, where that commit is dated inside the mining window, the
+  tree at the first-parent commit before the window opened (same walk, cutoff 2026-07-09T17:26Z). Output in
+  data/private/rq1/trees_first_parent/, in the format of trees/. Nothing in trees/ is changed.
+- Use: if corrected estimates are wanted, src/rq1_estimate.py is rerun with these 26 trees in place of the cached
+  ones; the published estimates stand until then. The 93 repositories with a different commit and the same root
+  skill files need no refetch for RQ1; their coverage could differ only through the window-start tree.
+- Refetch result (2026-12-17): 25 of the 26 trees fetched. One repository has more than 2,000 commits since the
+  window opened, so its window-start commit is undetermined; it keeps its cached tree in the corrected run below.
+- Corrected estimates, design (before computing): src/snapshot_commit_corrected.py rebuilds the per-repository
+  table with the 25 first-parent trees in place of the cached ones, everything else as in src/rq1_estimate.py
+  (2,000 replicates, seed 20261008), and prints P2 fallback estimates beside the published ones. It writes nothing
+  to data/private/rq1/, so the published per_repo.csv and estimates.csv are unchanged.
+- Corrected estimates, result (src/snapshot_commit_corrected.py, P2 fallback, 25 trees swapped; published in
+  brackets): file coverage 54.4% (54.3); repositories complete 50.5 (50.1); two or more agent directories, tree
+  14.5 (14.3); a mirrored name, tree 10.8 (10.7); of those, a diverged name 38.7 (38.3); mirrored names diverged,
+  tree 24.0 (23.5); dataset figures unchanged; tree minus dataset: mirrored name +3.9 (+3.9), mirrored names
+  diverged -0.6 (-1.1; interval -5.3 to 4.0). No estimate moves by more than 0.5 points and no conclusion changes.
