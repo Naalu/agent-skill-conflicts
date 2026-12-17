@@ -1018,3 +1018,39 @@ Snapshot commit: refetch of the first-parent trees: design (2026-12-17, before t
   14.5 (14.3); a mirrored name, tree 10.8 (10.7); of those, a diverged name 38.7 (38.3); mirrored names diverged,
   tree 24.0 (23.5); dataset figures unchanged; tree minus dataset: mirrored name +3.9 (+3.9), mirrored names
   diverged -0.6 (-1.1; interval -5.3 to 4.0). No estimate moves by more than 0.5 points and no conclusion changes.
+
+Per-product mirroring with the symlink candidates removed (2026-12-17; the measure of 2026-12-16 on the trees of
+the symlink exclusion): Cursor 7.4% of project repositories (6.5 to 8.5), of which 31.1% diverged (25.0 to 38.4);
+Copilot / VS Code 6.2% (5.4 to 7.1), 25.8% (19.9 to 32.9); OpenCode 6.1% (5.2 to 7.0), 29.1% (22.8 to 36.3);
+Gemini CLI 0.2%. These are the figures in the paper.
+
+Advisor review: held against missing files: design (2026-12-17, before computing)
+- src/held_vs_missing.py. Population: root skill files present throughout with a recorded size, P2 fallback (the
+  files of the size test). For each property, the weighted share missing with a bootstrap interval (replicates and
+  seed as before). Descriptive; no threshold; properties fixed here:
+  1. agent directory: .claude, .agents, .github, .cursor, .codex, other;
+  2. whether the skill name is mirrored in the tree (two or more agent directories);
+  3. whether the file's content (blob SHA) is held by the dataset under a different repository;
+  4. repository activity, as a stand-in for file age, which the trees do not give: date of the snapshot commit,
+     in four classes: inside the mining window; up to 30 days before it opened; 31 to 90 days; more than 90 days.
+- Content-based properties (front-matter validity, name mismatch, language) are not computed: the content of a
+  missing file is known only when its SHA is held elsewhere, which would bias the comparison.
+- Result (src/held_vs_missing.py; 17,897 files, P2 fallback; share missing, 95% interval):
+  agent directory: .claude 36.7% (32.6 to 40.7), .agents 54.6% (50.3 to 58.8), .github 41.4% (32.5 to 51.6),
+  .cursor 30.4% (21.3 to 40.5), .codex 44.4% (32.7 to 56.1), other 55.2% (47.0 to 62.5);
+  name mirrored: yes 57.2% (51.3 to 62.6), no 42.4% (38.6 to 45.9);
+  content held by the dataset under another repository: yes 64.5% (60.8 to 68.0), no 23.6% (21.4 to 25.8);
+  snapshot commit: inside the window 43.0%, up to 30 days before 47.3%, 31 to 90 days 47.6%, more than 90 days
+  45.2% (intervals overlap; no trend with recency).
+- Follow-up, design (before computing): the content split is the largest difference and is tied to file size, since
+  copies of one content share a size. Two further figures: (a) among missing files, the weighted share whose
+  content the dataset holds under another repository; (b) the content split within sizes below the cap (fewer than
+  500 dataset files at the size), to see whether it holds where single-size crowding cannot act.
+- Follow-up result: of missing files, 76.4% (72.8 to 79.6) carry content the dataset holds under another
+  repository, against 35.5% (32.4 to 38.6) of held files. Below the cap the split persists: 60.1% missing (55.9 to
+  64.2) where the content is held elsewhere, 24.0% (21.7 to 26.4) where it is not.
+- Cap test, attributable share: design (before computing). Reviewers of the draft noted that a ratio of rates does
+  not say how much of the loss sits at crowded sizes. Added to src/held_vs_missing.py: the weighted share of all
+  missing files (P2 fallback) that lie at sizes with 900 or more dataset files, and at sizes with 500 or more.
+- Attributable share, result: 1.9% of missing files (1.4 to 2.5) lie at sizes with 900 or more dataset files, and
+  21.7% (19.1 to 24.5) at sizes with 500 or more.

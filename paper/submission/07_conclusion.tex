@@ -1,10 +1,13 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-GitSkills holds about half of the skill files in the project repositories it contains. The code-search cap explains
-part of this loss, and tracing the rest would require the search's own records. When we measured the same
-repositories from both sources, the dataset undercounted mirrored skills but gave about the same rate of divergence. Studies that count skills within repositories should therefore measure from git trees or
-repair the dataset first. Our code, labels and aggregate results are available at \replicationurl{} (release \releasetag).
+In the project repositories it lists, GitSkills holds about half of the skill files under root agent directories.
+Crowding at single file sizes, where the code-search cap can bind, accounts for little of the loss. The loss
+concentrates in content that is repeated across repositories, and separating the candidate causes needs the search's
+own logs. Measured from both sources on the same repositories, the dataset undercounts mirrored skills by about a
+third and gives a similar rate of divergence.
+Studies that count within repositories should measure from git trees or repair the dataset first. Our code, labels
+and aggregate results are available at \replicationurl{} (release \releasetag).
 
 \section*{Acknowledgment}
 We used Claude (Anthropic) as a writing assistant. It helped draft and edit the text, mainly in the abstract and
