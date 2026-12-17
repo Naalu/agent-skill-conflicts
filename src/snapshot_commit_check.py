@@ -8,6 +8,9 @@ data/private/rq1/first_parent/ (names repositories; not committed).
     export GITHUB_TOKEN=$(gh auth token)
     uv run python src/snapshot_commit_check.py fetch      about 2 REST calls per repository, more for busy ones
     uv run python src/snapshot_commit_check.py report
+    uv run python src/snapshot_commit_check.py refetch    trees at the first-parent commits, for the repositories whose
+                                                          root skill files differ; written to data/private/rq1/
+                                                          trees_first_parent/ in the format of trees/
 """
 import json
 import os
@@ -23,15 +26,16 @@ RQ1 = "data/private/rq1"
 OUT = f"{RQ1}/first_parent"
 SNAPSHOT_END = "2026-07-20T22:26:00Z"
 MAX_PAGES = 20
+WINDOW_START = "2026-07-09T17:26:00Z"
 ROOT_SKILL = re.compile(r"^(\.[A-Za-z0-9_\-]+)/skills/([^/]+)/SKILL\.md$")
 
 
-def first_parent_snapshot(repo: str, token: str, fetch=get) -> dict | None:
-    """The first commit on the first-parent chain from today's head that is dated at or before the window end."""
+def first_parent_snapshot(repo: str, token: str, fetch=get, cutoff: str = SNAPSHOT_END) -> dict | None:
+    """The first commit on the first-parent chain from today's head that is dated at or before the cutoff."""
     after, page = {}, 1
     head = None
     while page <= MAX_PAGES:
-        batch, st = fetch(f"{API}/repos/{repo}/commits?since={SNAPSHOT_END}&per_page=100&page={page}", token)
+        batch, st = fetch(f"{API}/repos/{repo}/commits?since={cutoff}&per_page=100&page={page}", token)
         if st == 0:
             return None
         if batch is None:
@@ -39,7 +43,7 @@ def first_parent_snapshot(repo: str, token: str, fetch=get) -> dict | None:
         if page == 1 and batch:
             head = batch[0]["sha"]
         for c in batch:
-            if c["commit"]["committer"]["date"] > SNAPSHOT_END:  # since= is inclusive; keep strictly later commits
+            if c["commit"]["committer"]["date"] > cutoff:  # since= is inclusive; keep strictly later commits
                 after[c["sha"]] = [p["sha"] for p in c["parents"]]
         if len(batch) < 100:
             break
@@ -122,6 +126,46 @@ def report() -> None:
             print(f"  {k:48s} {n:5d}{share}")
 
 
+def skill_tree(repo: str, sha: str, token: str) -> dict | None:
+    """Commit date and every SKILL.md blob at a commit, in the format src/rq1_tree_sample.py caches."""
+    commit, st = get(f"{API}/repos/{repo}/commits/{sha}", token)
+    tree, st2 = get(f"{API}/repos/{repo}/git/trees/{sha}?recursive=1", token)
+    if commit is None or tree is None:
+        return None
+    return {"status": 200, "commit": sha, "date": commit["commit"]["committer"]["date"], "truncated": tree.get("truncated", False),
+            "blobs": {t["path"]: t["sha"] for t in tree.get("tree", []) if t.get("type") == "blob"
+                      and t["path"].rsplit("/", 1)[-1].lower() == "skill.md"}}
+
+
+def refetch() -> None:
+    token = os.environ.get("GITHUB_TOKEN") or sys.exit("set GITHUB_TOKEN first: export GITHUB_TOKEN=$(gh auth token)")
+    dest = f"{RQ1}/trees_first_parent"
+    os.makedirs(dest, exist_ok=True)
+    done = failed = 0
+    for repo in pd.read_csv(f"{RQ1}/per_repo.csv", usecols=["repo"]).repo:
+        name = repo.replace("/", "__")
+        rec = json.load(open(f"{OUT}/{name}.json")) if os.path.exists(f"{OUT}/{name}.json") else {}
+        if not rec.get("files_differ") or os.path.exists(f"{dest}/{name}.json"):
+            continue
+        end = skill_tree(repo, rec["first_parent"], token)
+        if end is None:
+            failed += 1
+            print(f"{repo}: request failed, run again to retry", flush=True)
+            continue
+        out = {"repo": repo, **end, "start": None}
+        if end["date"] >= WINDOW_START:  # changed during the mining window: first-parent tree at its start too
+            fp = first_parent_snapshot(repo, token, cutoff=WINDOW_START)
+            if fp is None or fp.get("status") != 200 or "undetermined" in fp:
+                failed += 1
+                print(f"{repo}: start of window not determined, left out", flush=True)
+                continue
+            start = skill_tree(repo, fp["first_parent"], token) if fp.get("first_parent") else None
+            out["start"] = start or {"status": 200, "commit": None, "date": None, "truncated": None, "blobs": {}}
+        json.dump(out, open(f"{dest}/{name}.json", "w"))
+        done += 1
+    print(f"refetched {done}; failed {failed}; in {dest}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"fetch": fetch_all, "report": report}.get(cmd, lambda: sys.exit(__doc__))()
+    {"fetch": fetch_all, "report": report, "refetch": refetch}.get(cmd, lambda: sys.exit(__doc__))()
