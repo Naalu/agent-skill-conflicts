@@ -2,18 +2,29 @@
 \label{sec:discussion}
 
 The missing files matter most for questions about how common something is within repositories, such as how many
-skills a catalog holds or whether a repository mirrors a skill. They matter least for rates among the files that the
-dataset does hold, such as how often mirrored copies diverge.
+skills a project offers or whether it mirrors a skill. In the one case we tested, they mattered less for a rate
+among the files the dataset does hold.
 
 \textbf{For users of GitSkills.} A study that counts within repositories should measure its sample from git trees at
-the snapshot, as we did, or apply the repair first. Either costs two REST calls per repository. A study of individual
-files, such as their content or quality, is affected through which files were lost, and we have not tested whether
-lost and held files differ.
+the snapshot, as we did, or run the repair script first. A study of individual files should expect the lost files to
+differ from the held ones: they are more often content repeated across repositories, and they are missing more often
+under \code{.agents} (54.6\%) than under \code{.claude} (36.7\%) or \code{.cursor} (30.4\%). For future collection,
+splitting a full size range on a second key such as the path, and logging each query's range and count, would let
+such losses be found.
 
-\textbf{Limitations.} We measured SKILL.md files under root agent directories on the default branch only, so files
-elsewhere in a repository or on other branches are not counted. Our frame also leaves out the 55\% of GitSkills
-repositories that have no skill under a root agent directory, which hold 66\% of its rows. We cannot measure
-repositories that the search never returned, so the dataset may be missing whole repositories as well as files
-within them. Of the sampled repositories, 8 to 10\% per stratum were unavailable, and we
-assume they resemble the rest of their stratum. A difference in body text can still be agent-specific
-rewording rather than a change in what the agent does.
+\textbf{For tool builders.} A product that reads several agent directories sees both copies of a mirrored name.
+The Gemini CLI and OpenCode documentation gives a precedence rule for that case and mentions no
+warning~\cite{geminicliskills,opencodeskills}.
+
+\textbf{Competing skills.} We had also planned to measure how often differently named skills in one list compete
+for the same request. Two coders labeled 180 pairs and reached $\kappa = 0.61$ (95\% CI 0.49 to 0.72; 0.58 on the
+151 English pairs), at the edge of the 0.60 we had set in advance. We release the labels and the codebook, revised
+since and not retested, and leave the estimate to future work.
+
+\textbf{Limitations.} We measured files named SKILL.md under root agent directories on the default branch. A skill
+is a folder, and we did not compare its other files. Files elsewhere in a repository or on other branches are not
+counted, and symlinked directories are invisible in a tree. Any directory of the form \code{.<agent>} counts as an
+agent directory, whether or not a product reads it. We cannot measure repositories that the search never returned.
+Of the sampled repositories, 8 to 10\% per stratum were unavailable, and we assume they resemble the rest of their
+stratum. Skills are named by folder, not by the front-matter name. \todo{Drift-60: replace with the measured share.}
+A difference in body text can still be agent-specific rewording rather than a change in what the agent does.
