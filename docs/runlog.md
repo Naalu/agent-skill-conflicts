@@ -936,3 +936,65 @@ Repair: validation on the cached trees: result (2026-12-15, src/repair.py valida
   79.5% with a known SHA, 2,117 downloads; per repository 4.35 rows, 0.99 downloads, 2.99 calls; 64.0% need none.
 - The earlier cost of two calls per repository left out the downloads. At 3.44 calls, the 120,926 P1 repositories
   take about 416,000 calls; the sample says nothing about repositories outside P1.
+
+Advisor review: additions from existing outputs, and the symlink exclusion: design (2026-12-16)
+- src/review_additions.py, P2 fallback unless stated; weights, strata and bootstrap (2,000 replicates, seed
+  20261008) as in src/rq1_estimate.py. Nothing here changes a rule already applied.
+- Cap criterion as a ratio: share missing below the cap over share missing at the cap (classes as fixed on
+  2026-11-30), with a percentile interval from the same replicates. The criterion set in advance was a ratio under
+  one half for "main cause".
+- Per-product mirroring (tree version): for each product's directory set (PRODUCTS in src/rq1_estimate.py), the
+  share of project repositories with a skill name in two or more of the directories that product reads, and the
+  share of those with a diverged name. Products that read one directory cannot have one and are not listed.
+- Symlink exclusion: the 6 candidate blobs of the screen of 2026-12-15 are removed from the trees and from the
+  dataset rows (by SHA) of the sampled repositories, and the four RQ1 measures (tree, dataset, difference) and the
+  drift classes are recomputed. Reported beside the published figures.
+- Frame by agent directory: among P1, the number of repositories with a valid skill under each root agent
+  directory (data/interim/skills.parquet), top ten and the count of distinct directories.
+
+Advisor review: additions from existing outputs, and the symlink exclusion: result (2026-12-16, src/review_additions.py)
+- Cap criterion: ratio of share missing below the cap to share missing at it, 0.545 (0.484 to 0.623); 7.7% of
+  replicates fall under one half.
+- Mirroring inside one product's directories, P2 fallback, tree: Copilot / VS Code 6.3% of repositories (5.5 to
+  7.3), of which 27.2% diverged (20.9 to 34.3); Cursor 7.6% (6.6 to 8.6), 32.2% (25.6 to 39.4); OpenCode 6.2%
+  (5.3 to 7.1), 30.4% (24.0 to 38.3); Gemini CLI 0.2% (0.1 to 0.3), 33.3% (12.5 to 57.1).
+- Symlink candidates removed (6 blobs): two or more agent directories 14.2% tree, 9.2% dataset, +5.1 (3.8 to 6.4);
+  a mirrored name 10.6%, 6.8%, +3.8 (2.8 to 4.9); of those, a diverged name 37.5%, 31.9%, +5.6 (0.5 to 11.3);
+  mirrored names diverged 23.3%, 24.5%, -1.2 (-5.8 to 3.3). Every figure is within 0.8 points of the published one.
+  Drift classes over 867 names: line endings 1.4%, whitespace 2.1% (formatting only 3.5%, 1.1 to 6.8), front
+  matter only 8.2% (3.3 to 14.3), body differs 88.2% (82.0 to 93.9); 20.4% of mirrored names (16.6 to 24.6)
+  differ in body.
+- Frame by root agent directory, P1: 803 distinct directories; .claude 57,521 repositories, .agents 36,838,
+  .github 12,918, .cursor 7,125, .codex 5,195, .agent 4,618, .opencode 3,855, .gemini 1,535, .trae 951, .pi 836.
+
+Drift check: guide version 3 (2026-12-16, after the practice pairs, before any of the 60 is labelled)
+- Coder B's questions on the five practice pairs showed three gaps. Rules added to labelling/drift-60/README.md;
+  labels and definitions unchanged; neither coder had labelled any of the 60 (coder A's sheet was blank).
+  1. Invocation syntax: the same skill or command name with a different prefix or wrapper is adapted. Coders need
+     not know agent conventions; they may read an agent's official documentation (never the repository or a file a
+     copy points to) and note "docs".
+  2. Steps replaced by a pointer to a skill, command or file the material does not show: substantive, noted
+     "delegated", as for a stub against full instructions. Equivalence of the target is not assumed and not looked up.
+  3. A pointer in both copies to the same thing under each agent's own name or path: adapted.
+  4. Added after reading the five practice pairs against the guide (the 60 were not read): both copies handing a
+     side case elsewhere, one by name and one by description, is adapted; the agent named or addressed differently
+     is adapted; steps that differ because the agents' features differ are substantive whatever the reason; front
+     matter counts (quoting cosmetic, a description that changes when the skill loads substantive, licence and
+     metadata cosmetic, permission fields substantive); there is no "unsure" label.
+- The agreement step will also report the substantive share with "delegated" pairs set aside, as a sensitivity.
+
+Advisor review: snapshot commit, first-parent check: result (2026-12-17, src/snapshot_commit_check.py report)
+- 2,083 repositories: same commit 1,888 (weighted 92.2% of those checked); different commit with the same root
+  skill files 93 (4.6%); different commit with different root skill files 26 (1.35%); undetermined 41 (1.9%; more
+  than 2,000 commits since the window end, or a root commit after it); gone since our run 35.
+- P2 fallback (1,880): same 1,704 (92.2%); different commit, same files 85 (4.6%); different files 24 (1.4%);
+  undetermined 36 (1.8%); gone 31.
+- Sensitivity, design (before computing): the estimates of src/rq1_estimate.py recomputed (a) without the 26
+  repositories whose root skill files differ and (b) also without the 41 undetermined ones, with stratum weights
+  recomputed over the repositories kept. Reported beside the published figures. Refetching the first-parent trees
+  for the 26 would give corrected rather than restricted estimates and is left as an option.
+- Sensitivity, result (src/snapshot_commit_sensitivity.py; P2 fallback; 1,000 replicates): file coverage 54.3%
+  published, 54.4% without the 26, 53.8% also without the 41 undetermined; repositories complete 50.1, 50.3, 49.9;
+  a mirrored name (tree) 10.7, 10.8, 10.8; mirrored names diverged (tree) 23.5, 23.6, 22.7, (dataset) 24.6, 24.4,
+  23.8; tree minus dataset for a mirrored name +3.9 in all three. No estimate moves by more than 0.8 points and
+  every interval overlaps the published one almost entirely.

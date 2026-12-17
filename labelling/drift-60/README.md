@@ -9,6 +9,11 @@ Version 2 (2026-12-01): ordered decision steps, a tie-breaker, rules for long an
 the four pairs whose changed lines are mostly not in Latin script, and five practice pairs to label together first.
 The labels and their definitions are unchanged.
 
+Version 3 (2026-12-16, after the practice pairs and before any of the 60 is labelled): rules for invocation syntax,
+for pointers to other skills and files, for front matter, for steps that differ because the agents differ, and for
+what coders may look up. The labels and their
+definitions are unchanged.
+
 ## Files
 
 - `sheet.csv`: blank sheet (`sid`, `label`, `notes`). Copy it to `coder-a.csv` or `coder-b.csv` and fill in your copy.
@@ -21,6 +26,9 @@ The labels and their definitions are unchanged.
   a rule is unclear, the guide is changed (and the change logged) before either of us labels the 60.
 - Labels stay on your own machine until both coders have finished. Do not open the other coder's file or
   `data/private/drift/` before then. Judge from the material only; do not look the repository up.
+  You do not need to know any agent's conventions. If you cannot tell whether a changed token is agent syntax, you
+  may read that agent's official documentation (never the repository, its skills or the files a copy points to);
+  write `docs` in `notes` when you did.
 
 ## The question
 
@@ -72,8 +80,27 @@ rewrite, it is `substantive`.
 | The skill's own description changed only in the body heading or an introductory sentence with the same meaning | `cosmetic` |
 | A path or tool name changed to fit the agent that reads that directory | `adapted` |
 | One copy is a stub or placeholder and the other has the full instructions | `substantive` |
+| The same skill or command name invoked with a different prefix or wrapper (`/run-tests` in Claude Code, `$run-tests` in Codex, `@run-tests`, "use the run-tests skill") | `adapted` |
+| Steps written out in one copy are replaced in the other by a pointer to a skill, command or file whose content the material does not show ("use the deploy skill", "see docs/release.md") | `substantive`; write `delegated` in `notes` |
+| A pointer in both copies, to the same thing under each agent's own name or path (`.claude/rules/x.md` against `.agents/rules/x.md`, `CLAUDE.md` against `AGENTS.md`) | `adapted` |
+| Both copies hand the same side case to something else, and one names it where the other describes it ("use the available PR review workflow" against "use the `codex-review` skill") | `adapted` |
+| The agent addressed or named differently ("YOU (Codex)" against "YOU (Claude)") | `adapted` |
+| The steps themselves differ because one agent has a feature the other lacks (a subagent in one copy, done inline in the other; a hook against a manual step) | `substantive`: the reason for a difference does not matter, only whether the steps map one to one |
+| Front matter: quoting or key order only (`name: "x"` against `name: x`) | `cosmetic` |
+| Front matter: a `description` that would make the skill load for different requests | `substantive` |
+| Front matter: a `description` reworded with the same meaning; `license`, `compatibility`, `version`, `metadata` | `cosmetic` |
+| Front matter: fields that change what the agent may do (`allowed-tools`, `model`, `disable-model-invocation`) | `substantive` |
+
+Why a pointer is `substantive`: the question is what an agent following this copy would do, and a copy that hands
+the steps to something we cannot read no longer gives them. Do not assume the target is equivalent, and do not look
+it up. The `delegated` note lets us report how many labels rest on this rule.
 
 Do not use: which copy looks newer or better, or how large the diff is.
+
+Every pair was chosen because its body differs, but the diff also shows front-matter lines. Judge the whole diff:
+the front matter decides when a skill is loaded, so it counts.
+
+There is no "unsure" label. Pick one with the tie-breaker and say what you were torn between in `notes`.
 
 ## Notes column
 
