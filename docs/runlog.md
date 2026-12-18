@@ -1054,3 +1054,40 @@ Advisor review: held against missing files: design (2026-12-17, before computing
   missing files (P2 fallback) that lie at sizes with 900 or more dataset files, and at sizes with 500 or more.
 - Attributable share, result: 1.9% of missing files (1.4 to 2.5) lie at sizes with 900 or more dataset files, and
   21.7% (19.1 to 24.5) at sizes with 500 or more.
+
+Advisor question: are the missing files recorded in artifact_siblings? Design (2026-12-17, before computing)
+- Question: the dataset groups files by content hash. If copies were kept only as sibling records, part of the
+  measured loss would be deduplication by design. What the dataset card says (read at the pinned revision):
+  artifact_siblings (7,264,865 rows) holds "scripts and reference files stored alongside a representative skill",
+  keyed by repository and the skill's path (artifact_path), with entry_name, entry_type (file or dir), entry_size
+  and entry_sha; and under Deduplication, "all copies remain in the dataset with their own repository, path, and
+  location class". So by the card a copy is an artifacts row, not a sibling. Both statements are tested here.
+- src/siblings_check.py fetch: reads from the pinned revision the columns repo_full_name, artifact_path,
+  entry_name, entry_type, entry_size, entry_sha of all 45 parts of artifact_siblings, keeps the rows of the sampled
+  repositories, and writes them to data/private/rq1/siblings/ (git-ignored; rows name repositories).
+- src/siblings_check.py report: population and weights as in src/held_vs_missing.py (root skill files present
+  throughout with a recorded size, P2 fallback; 2,000 replicates, seed 20261008). For missing files and, for
+  comparison, held files, the weighted share that artifact_siblings records in the file's own repository, under
+  three definitions fixed here:
+  1. same path: a sibling entry of type file whose full path (folder of artifact_path joined with entry_name)
+     equals the file's path;
+  2. same content: a sibling entry in that repository whose entry_sha equals the file's blob SHA, at any path;
+  3. inside a listed folder: the file's path lies under a sibling entry of type dir (in case folders are listed
+     without their contents).
+  Also the count of sampled repositories with any sibling row.
+- Deduplication in the artifacts table, from the slim extract: rows, distinct file_sha, rows with dedup_primary = 0;
+  and among the held files of the population whose content is held under another repository, the share with
+  dedup_primary = 0. If copies are kept as rows, that share is well above zero.
+- Reading, fixed before computing: if under any definition 5% or more of missing files are recorded as siblings,
+  the paper says that part of the loss is deduplication by design and reports coverage with those files counted as
+  held. Below 5%, the paper states the check and its figure in one sentence and the estimates stand.
+- Result (src/siblings_check.py; 34,625 sibling rows in 867 of the 2,083 sampled repositories; 17,897 files, P2
+  fallback, 8,641 missing and 9,256 held). Missing files recorded in artifact_siblings of their own repository:
+  0.16% (0.02 to 0.37), 20 files, the same 20 under all three definitions; among missing files whose content the
+  dataset holds under another repository, 0.12% (0.00 to 0.36), 17 of 7,045. Held files: 0.48% (0.13 to 0.95), 36
+  files under any definition. Artifacts table: 3,797,117 rows, 1,877,981 distinct file_sha, 1,919,136 rows (50.5%)
+  with dedup_primary = 0; of held files whose content is held under another repository, 74.9% (71.1 to 78.5) are
+  rows with dedup_primary = 0. So the table keeps copies as rows, as its card says, and the sibling table holds
+  the other files of a skill folder, not copies of skill files.
+- Reading: far below the 5% line. The loss is not deduplication by design; the estimates stand and the paper
+  states the check in one sentence.
