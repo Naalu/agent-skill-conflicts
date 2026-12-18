@@ -36,9 +36,9 @@ because \code{total\_count} proved unreliable~\cite{gitskills}.
 blob SHA that the dataset holds from another repository, against 35.5\% of held files. Files with such content are
 missing at 64.5\% (60.8 to 68.0), and the rest at 23.6\% (21.4 to 25.8). The split persists at sizes with fewer than
 500 files (60.1\% against 24.0\%). Deduplication by design does not explain it: the dataset keeps every copy as a
-row, and its table of sibling files records only 0.16\% of the missing files (0.02 to 0.37). Copies of one content share a size, so this is consistent with ranges that were
-cut at the cap without being split, or with a search that returns only some copies of the same content; we cannot
-tell these apart, nor rule out the four mining runs recorded as crashed, without the search's own logs.
+row, and its table of sibling files records only 0.16\% of the missing files (0.02 to 0.37). We report this as an association, not a cause. A search that returns only some copies of the same content would
+produce it, as would ranges cut at the cap without being split or the four mining runs recorded as crashed; these
+remain hypotheses that the search's own logs could test.
 
 \textbf{Indexing lag.} Missingness does not vary with how recently a repository changed: files are missing at 45.2\%
 in repositories whose snapshot commit is more than 90 days before the window and at 43.0\% in those that changed

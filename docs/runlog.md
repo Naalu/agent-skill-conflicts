@@ -1091,3 +1091,11 @@ Advisor question: are the missing files recorded in artifact_siblings? Design (2
   the other files of a skill folder, not copies of skill files.
 - Reading: far below the 5% line. The loss is not deduplication by design; the estimates stand and the paper
   states the check in one sentence.
+
+Repeated content: wording after advisor review (2026-12-18)
+- Read at the pinned revision for any statement on how the search handles identical files: the dataset card
+  (Collection Methodology) describes partitioning by file size and grouping by content hash after discovery, and
+  says nothing about identical files in search results; the only published script is scripts/export_to_parquet.py,
+  which exports and does not mine. No source for a mechanism.
+- The paper therefore reports the content split as an association. The abstract no longer says the loss "follows
+  content", and the Results paragraph names the candidate mechanisms as untested hypotheses.
