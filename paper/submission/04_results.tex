@@ -35,7 +35,8 @@ because \code{total\_count} proved unreliable~\cite{gitskills}.
 \textbf{Repeated content.} The clearest pattern is in content. Of the missing files, 76.4\% (72.8 to 79.6) carry a
 blob SHA that the dataset holds from another repository, against 35.5\% of held files. Files with such content are
 missing at 64.5\% (60.8 to 68.0), and the rest at 23.6\% (21.4 to 25.8). The split persists at sizes with fewer than
-500 files (60.1\% against 24.0\%). Copies of one content share a size, so this is consistent with ranges that were
+500 files (60.1\% against 24.0\%). Deduplication by design does not explain it: the dataset keeps every copy as a
+row, and its table of sibling files records only 0.16\% of the missing files (0.02 to 0.37). Copies of one content share a size, so this is consistent with ranges that were
 cut at the cap without being split, or with a search that returns only some copies of the same content; we cannot
 tell these apart, nor rule out the four mining runs recorded as crashed, without the search's own logs.
 
