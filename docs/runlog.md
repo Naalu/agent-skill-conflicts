@@ -1121,3 +1121,497 @@ Drift check: agreement, first run and the "delegated" sensitivity (2026-12-21)
   that are substantive 50.3% (34.3 to 66.3); share of mirrored names substantively diverged 11.7% (7.7 to 16.4).
   Delegated sensitivity (10 of 60 pairs): set aside 50.4% (31.0 to 70.4); lower bound 43.9% (26.3 to 62.3).
   These are the figures in the paper.
+
+Cold reads before submission (2026-12-21): is P2 selected on the outcome? Design (2026-12-22, before computing)
+- Concern raised in a cold read of the draft: the fallback P2 drops repositories over the Tukey fence (more than 11
+  distinct skill names), and the name count comes from the dataset. A repository with many skills of which the
+  dataset holds few stays in P2, one the dataset holds fully is dropped, so P2 coverage could be pushed down.
+- Check, src/p2_tree_fence.py (prints; writes nothing): rebuild the fence flag from the tree. Tree name count: the
+  number of distinct folder names (lower case) holding a file named exactly SKILL.md anywhere in the snapshot tree.
+  This stands in for the dataset's count of distinct front-matter names of valid skills; validity cannot be read
+  from a tree, so the tree count is an upper bound on that count. The Gao keyword flag is unchanged (it uses the
+  repository's name and description, not its files). Two variants, both fixed here:
+  (a) the published fence (11) applied to the tree count;
+  (b) the fence recomputed as Q3 + 1.5 IQR of the tree count over P1, from the weighted sample.
+  For each: sampled repositories that change side, and file coverage and the share of repositories complete with
+  the usual weights and bootstrap (2,000 replicates, seed 20261008), beside the published P2 figures.
+- Reading, fixed before computing: if coverage under (a) and (b) is within 3 points of the published 54.3%, the
+  paper keeps P2 and says so in one clause. If it differs by more, the paper reports the tree-based figure beside
+  the published one.
+- Result (src/p2_tree_fence.py). Tree name count over P1, weighted: Q1 1, Q3 10, fence 23.5 (dataset count: fence
+  11). The tree count exceeds the dataset count in 1,413 of 2,083 sampled repositories.
+  published P2: 1,880 sampled; file coverage 54.3% (51.3 to 57.5); repositories complete 50.1% (47.5 to 52.8).
+  (a) tree count, fence 11: 1,548 sampled (333 leave P2, 1 joins); coverage 69.0% (66.7 to 71.4); complete 55.7%
+      (52.8 to 58.6).
+  (b) tree count, fence 23.5: 1,827 sampled (107 leave, 54 join); coverage 64.2% (61.8 to 66.5); complete 50.4%
+      (47.7 to 53.1).
+- Reading: both variants differ from 54.3% by more than 3 points, so the concern holds. The published P2 keeps
+  repositories with many skills only where the dataset holds few of them, which lowers its file coverage. The share
+  of repositories complete is stable (50.1, 55.7, 50.4). P1 (62.6%, 54.0 to 67.7) has no such selection. The
+  headline figure, title and abstract must change; decision pending with the co-authors.
+- Follow-up, design (before computing): to see which other findings depend on the domain, the same measures on
+  P1 and on domain (b), beside published P2: (1) share missing by whether the content is held under another
+  repository, and the share of missing files with such content (src/held_vs_missing.py measures); (2) share of
+  missing files at sizes with 900 or more and 500 or more dataset files; (3) share of repositories with a mirrored
+  name, tree and dataset, and of mirrored names diverged, tree and dataset. Printed by src/p2_tree_fence.py follow.
+- Follow-up result (src/p2_tree_fence.py follow; published P2 | P1 | domain (b)):
+  missing where content is held under another repository: 64.5% | 40.8% (32.6 to 56.7) | 53.2% (49.7 to 56.8);
+  missing where it is not: 23.6% | 27.2% (22.9 to 33.0) | 20.5% (18.9 to 22.1);
+  of missing files, content held elsewhere: 76.4% | 82.3% (77.7 to 85.5) | 69.8% (66.1 to 73.1);
+  of missing files, at sizes with 900 or more dataset files: 1.9% | 1.7% | 2.4%; with 500 or more: 21.7% | 19.7% |
+  23.5%;
+  repositories with a mirrored name, tree against dataset: 10.7 against 6.8 | 11.3 against 7.7 | 10.5 against 7.0;
+  mirrored names diverged, tree against dataset: 23.5 against 24.6 | 17.5 against 21.9 | 23.5 against 28.3
+  (symlink candidates not removed in this run, so tree figures differ from the paper's by 0.1).
+- Reading: the direction of every secondary finding holds on all three domains (repeated content is missed more
+  often, crowded sizes hold few of the missing files, mirroring is undercounted by about a third, divergence is
+  similar within its intervals). The level of file coverage does not: it is the published P2 figure that is low.
+
+P2 selection: verification before any change to the paper (2026-12-22, design before computing)
+- The result above would change the headline, so it is checked from independent directions before it is used.
+  No thresholds; diagnostics only, printed by src/p2_tree_fence.py verify:
+  1. What the tree record holds: confirm that "blobs" lists every SKILL.md path, not root files only, and count
+     truncated trees, where the tree name count is an undercount.
+  2. Coverage by true size, with no fence at all: repositories without a Gao keyword, binned by tree name count
+     (1, 2 to 5, 6 to 11, 12 to 23, 24 to 50, over 50); in each bin, coverage for all, for those inside published
+     P2 and for those outside it, with sampled counts and files. If P2 is selected on the outcome, coverage inside
+     P2 falls far below coverage outside it within the same size bin, and only in the bins above the fence.
+  3. The same binning by root skill names in the tree (per_repo tree_names), a second size measure that does not
+     use files outside root agent directories.
+  4. Decomposition: the repositories that leave and join P2 under variant (b): their files present throughout,
+     their weighted share of P2's files, and their coverage.
+  5. The earlier explanation of the gap between P1 (62.6%) and P2 (54.3%), "five very large repositories": P1
+     coverage with the five largest weighted file counts removed, and the coverage of those five.
+  6. A definition of "project" that does not use any count: the coders' labels on the 200-repository validation
+     sample, where coverage was measured (data/private/validation/window_coverage.csv), if the files allow it.
+- Verification result (src/p2_tree_fence.py verify).
+  1. "blobs" holds every SKILL.md path (non-root paths present); 2 of 2,083 trees are truncated.
+  2. Coverage by tree name count, repositories without a Gao keyword: 1 name 94.4%; 2 to 5, 69.7%; 6 to 11, 64.4%;
+     12 to 23, 54.9% (inside published P2 43.5%, outside 82.4%); 24 to 50, 56.9% (29.8%, 67.6%); over 50, 62.7%
+     (27.2%, 65.8%). Up to 11 names every repository is in P2. Above the fence, coverage inside P2 is far below
+     coverage outside it in the same size bin, as the selection predicts; over all repositories of a size, coverage
+     is roughly flat (55 to 64%) from 6 names up.
+  3. The same pattern with root skill names as the size measure (12 to 23: 42.4% inside, 82.3% outside; 24 to 50:
+     22.2%, 67.2%; over 50: 30.2%, 65.8%).
+  4. Under variant (b), the 107 sampled repositories that leave P2 carry 23.2% of P2's weighted files at 28.2%
+     coverage (20.7 to 36.6); those that stay, 62.1% (59.6 to 64.6); the 54 that join, 82.4%.
+     0.768 x 62.1 + 0.232 x 28.2 = 54.2, the published figure.
+  5. P1 62.6% (54.0 to 67.7); without the five repositories with the most weighted files (none in P2; the largest
+     has 9,174 files, 73.6% held) 58.4% (55.4 to 61.5); outside P2 66.8% (54.1 to 72.5).
+  6. Validation sample, coders' labels (agreed, else resolved; simple bootstrap, approximate): labelled project,
+     59.1% (50.2 to 68.3; 139 repositories); of those, inside published P2 52.9% (42.3 to 65.3), outside 65.1%;
+     labelled collection 71.6% (64.0 to 78.4; 36 repositories).
+- Reading: the selection is mechanical, not a sampling fluctuation: a repository with more names in its tree than
+  the fence can be in P2 only if the dataset holds few of them. Every population that does not select on the
+  dataset's count gives 58 to 64% (P1 62.6, P1 without five 58.4, variant (b) 64.2, hand-labelled projects 59.1);
+  variant (a) gives 69.0 but applies a fence fitted to one count to another. The published 54.3% is a correct
+  estimate for the population its rule defines and is not an estimate for project repositories. Its bias is of
+  the order of 5 to 10 points. The hand-labelled interval (50.2 to 68.3) still contains 54.3.
+
+Why files are missing: sources read again, and a new lead (2026-12-22)
+- Dataset release: the Hugging Face repository was squashed on 2026-12-20 for v1.1 (one repository removed at its
+  owner's request: 1 row in repos, 340 in artifacts, 347 in artifact_siblings). The revision this study pinned
+  (ebab1745...) no longer resolves; it corresponds to v1.0 (Zenodo 10.5281/zenodo.21875637). The removed repository
+  is not among the 2,300 sampled, the 200 of the validation sample, or the working set. Counts in this log are v1.0.
+- Dataset paper and card on discovery: one query, filename:SKILL.md, through code search, partitioned by file
+  size, "splitting any range with more than 1,000 results until every range could be retrieved completely";
+  total_count "proved unreliable" (about 349,000 reported against 3.8M retrieved). Neither says what signal decided
+  a split, what was done at a one-byte range over 1,000, or how timeouts were handled. Each stage "checkpoints
+  progress and resumes after interruptions".
+- GitHub documentation (REST search): at most 1,000 results per search; results in best-match order, the only
+  other sort (indexed) is closing down; a query that exceeds the time limit returns the matches found so far with
+  incomplete_results = true; a query searches at most 4,000 repositories that match its filters; code search
+  covers default branches, files under 384 KB, repositories under 500,000 files with activity in the last year,
+  and forks only with more stars than the parent. Nothing is documented about identical files.
+- mining_runs (7 rows, all with query filename:SKILL.md): run 1, 2026-07-09 17:26 to 18:04, discovered 11,796;
+  run 2, 07-09 18:07 to 07-12 06:54, 1,328,473; run 5, 07-14 18:04 to 07-20 05:23, 1,657,948; runs 3, 4, 6 and 7
+  "closed retroactively: process crashed before finishing", discovered 0. The three recorded counts sum to
+  2,998,217, which is 798,900 short of the 3,797,117 rows. Run 2 finished without a crash and still left at least
+  1.66M files for run 5 to find, so one finished pass did not retrieve every range completely.
+- New lead: artifacts has a discovered_at timestamp per row, which this study had not used. It should show which
+  run found each row, the order in which sizes were searched and, from bursts of rows, the size range and row
+  count of single queries.
+- Step 1, exploratory, dataset side only (no use of which sampled files are missing): src/discovery_trace.py fetch
+  reads repo_full_name, path, file_sha and discovered_at for all artifact parts (from v1.1, the only revision now
+  served; 340 rows fewer) into data/private/discovered/; src/discovery_trace.py explore joins sizes
+  (data/interim/sha_size) and prints rows per run by timestamp, the size-against-time pattern, and the
+  distribution of rows per burst. Tests on the sampled files are specified after this step and before they are run.
+- Step 1 result (dataset side). discovered_at is a run-level stamp: every row carries the start time of the run
+  that first found it (run 7 has a second stamp, 22:08 on 07-20). Rows first found by each run, with their sizes:
+  run 1, 9,703 rows, 3 to 59 bytes; run 2, 1,152,811, 3 to 3,509; run 3 (crashed), 544,879, 3,055 to 7,167 (all but
+  3 rows at or below 5,801); run 4 (crashed), 277,963, 5,802 to 6,994; run 5, 1,632,606, 5,118 to 356,567 (all but
+  5 rows at or above 6,995); run 6 (crashed), 5,669, 4 to 150; run 7 (crashed), 168,817 at 5,168 to 7,133, then
+  4,329 at six sizes (3,366, 3,913, 4,201, 4,440, 7,068, 18,676), the six sizes that hold over 1,000 rows.
+  So the search was one ascending walk over file sizes, resumed after each stop, and some sizes were walked twice.
+  No run has more than 1,000 rows at any size except run 7 at 3,366 bytes (1,218).
+- Every second walk over a size range found rows the first had not: 4 to 150 bytes, 25,820 rows from runs 1 and 2
+  and 5,669 more from run 6 (22% more); 3,055 to 3,509, 146,220 from run 2 and 92,789 more from run 3 (63% more);
+  5,168 to 5,801, about 69,600 from run 3 and 120,737 more from run 7; 5,802 to 6,994, 277,963 from run 4 and
+  43,036 more from run 7 (15% more); 6,995 to 7,133, about 43,000 from run 5 and 5,662 more from run 7 (13% more).
+  A walk over a size range therefore does not return every file of that size. Growth of GitHub over eleven days
+  cannot account for additions of this order.
+- Step 2, design, fixed before any sampled outcome is read by zone. If one walk misses files, sizes walked twice
+  should lose fewer. src/discovery_trace.py sample, on the sampled root skill files present throughout with a
+  recorded size (weights and bootstrap as before; P1, and published P2 beside it):
+  (a) missing rate by zone: one walk 151 to 3,054; two walks 3,055 to 3,509; one walk 3,510 to 5,167 (without the
+      three sizes run 7 searched again); two walks 5,168 to 5,801; two walks 5,802 to 6,994; two walks 6,995 to
+      7,133; one walk 7,134 and above (without 18,676).
+  (b) four contrasts across the boundaries, in bands of 455 bytes on each side so that file sizes are alike:
+      2,600 to 3,054 against 3,055 to 3,509; 3,510 to 3,964 against 3,055 to 3,509; 4,713 to 5,167 against 5,168
+      to 5,622; 7,134 to 7,588 against 6,679 to 7,133. Difference one walk minus two walks, bootstrap interval,
+      and the four pooled (files of the one-walk bands against files of the two-walk bands).
+  Reading: if the one-walk side is higher in all four contrasts and the pooled interval excludes zero, the number
+  of walks over a size is a cause of missing files, and the paper says so. If not, the paper reports the
+  dataset-side fact above and no more.
+  (c) repeated content, dataset side: among rows of the two-walk zones, the share whose content is held under
+      another repository, for rows found by the first walk and for rows added by the second. If repeated content is
+      harder for a walk to return, the second walk's additions hold more of it.
+- Step 2 result (src/discovery_trace.py sample; the six re-searched sizes left out).
+  (a) Share missing by zone, P1 | published P2: one walk 151 to 3,054, 43.3% | 40.9%; two walks 3,055 to 3,509,
+      49.4% | 56.7%; one walk 3,510 to 5,167, 51.5% | 58.0%; two walks 5,168 to 5,801, 31.7% | 41.4%; two walks
+      5,802 to 6,994, 27.9% | 38.5%; two walks 6,995 to 7,133, 25.8% | 33.0%; one walk 7,134 and above, 29.7% | 44.4%.
+  (b) Contrasts, one walk minus two walks, P1: +2.9 points (-15.0 to +13.4); +18.9 (+13.4 to +23.2); +14.3 (+8.0
+      to +18.9); +2.7 (-1.5 to +8.1); pooled +13.8 (+5.2 to +19.9). Published P2: -12.4 (-19.8 to -4.7); +16.7 (+9.8
+      to +23.8); +13.3 (+5.7 to +20.8); +5.7 (-2.0 to +13.3); pooled +7.8 (+3.4 to +12.4).
+  (c) Share of rows with content held under another repository, first walk | second walk's additions: 3,055 to
+      3,509, 59.8% | 46.6%; 5,168 to 5,801, 51.3% | 52.9%; 5,802 to 6,994, 53.8% | 56.4%; 6,995 to 7,133, 58.0% |
+      73.8%.
+- Reading, by the rule fixed above. P1: the one-walk side is higher in all four contrasts and the pooled interval
+  excludes zero, so on P1 the rule is met; two of the four contrasts are small with intervals that include zero.
+  Published P2: the first contrast goes the other way, so the rule is not met there. The honest summary is partial
+  support: files at sizes walked twice are missing less often in three of four comparisons, by 13 to 19 points
+  where the difference is clear, and a second walk does not remove the loss (26 to 49% are still missing after
+  two). (c) gives no consistent sign that repeated content is what a single walk fails to return.
+- Step 3, design (before computing): the reviewers' cross-tabulation. src/discovery_trace.py crosstab, sampled
+  files as above, P1 and published P2: weighted share missing by the dataset's row count at the file's size
+  (under 100, 100 to 299, 300 to 499, 500 to 899, 900 and over) crossed with the number of other repositories
+  under which the dataset holds the file's content (0, 1 to 9, 10 to 99, 100 and over), with file counts. No
+  threshold. The question is whether content held elsewhere is missed more at sizes with few rows, where the
+  1,000-result limit on one size cannot act even if the true count is twice the dataset's.
+- Step 3 result (src/discovery_trace.py crosstab; weighted share missing, P1 | published P2, by other repositories
+  holding the content: 0; 1 to 9; 10 to 99; 100 and over):
+  100 to 299 rows at the size: 17.8, 17.8, 52.8, 78.4 | 17.1, 29.1, 77.3, 92.6;
+  300 to 499: 12.8, 14.4, 56.1, 76.1 | 12.8, 28.4, 79.4, 88.2;
+  500 to 899: 16.6, 32.7, 63.4, 85.0 | 17.3, 31.4, 78.2, 92.3;
+  900 and over: 30.2, 48.6, 46.1, 87.7 | 37.3, -, -, 93.6 (cells under 30 files not shown);
+  under 100: 58.9, 27.0, 47.2, none | 51.8, 43.4, 69.3, none.
+  Reading: at sizes with 100 to 899 dataset rows, content found in no other repository is missing 13 to 18% of the
+  time whatever the crowding, and the rate rises steeply with the number of other repositories holding the
+  content, to about 80 to 90% at 100 or more. Crowding matters only at 900 and over. Sizes with under 100 rows
+  behave differently: content found nowhere else is missing more than half the time there.
+- Step 4, design (before computing). Two follow-ups, src/discovery_trace.py within:
+  (a) Within one byte size. A loss that acts on a size or a size range (a result limit, a range cut short, a
+      crashed walk) cannot tell files of the same size apart. For sizes that have sampled files of both kinds,
+      compare content held in 10 or more other repositories with content held in none: Mantel-Haenszel difference
+      in share missing, stratified by exact size, sample weights, bootstrap over repositories. If the difference
+      within a size is near zero, the content pattern is a size effect in disguise; if it stays large, the search
+      treats copies of one content differently from other files of the same size.
+  (b) Content held in no other repository, share missing by size band (under 1,500; 1,500 to 3,054; 3,055 to
+      5,167; 5,168 to 7,133; 7,134 to 9,999; 10,000 to 19,999; 20,000 and over), to see where the loss of unique
+      content sits.
+- Step 4 result (src/discovery_trace.py within).
+  (a) Within one byte size, P1: 1,793 sizes with sampled files of both kinds; copied content (10 or more other
+      repositories) missing 62.5%, unique content 16.6%; Mantel-Haenszel difference +37.5 points (+29.6 to +50.6).
+      Published P2: 614 sizes; 81.7% against 19.7%; +56.2 points (+50.0 to +62.7). The content pattern is not a
+      size effect: files of the same byte size are returned or not according to how widely their content is copied.
+  (b) Unique content, share missing by size, P1: under 1,500, 29.3%; 1,500 to 3,054, 26.3%; 3,055 to 5,167, 50.3%;
+      5,168 to 7,133, 10.4%; 7,134 to 9,999, 9.0%; 10,000 to 19,999, 16.3%; 20,000 and over, 17.1%. Published P2:
+      28.4, 22.0, 43.3, 10.2, 9.8, 11.5, 10.9. The loss of unique content follows the walk: highest where the run
+      that crashed (run 3) walked alone, lowest where a second walk followed or run 5 walked.
+- Dataset-side trace of the same thing: rows per 250 bytes of size run at about 95,000 to 100,000 from 1,250 to
+  3,000 bytes, drop to 41,819 at 3,500 to 3,749 and 45,184 at 3,750 to 3,999, and recover to about 65,000 to
+  75,000 from 4,000. Between 3,055 and 5,167 bytes, 201 sizes hold under a quarter of the local median, most of
+  them in runs of exactly three consecutive sizes (3,400 to 3,402, 3,430 to 3,432, ...), as if three-byte queries
+  had returned nothing and were not repeated.
+- Attribution (P1 | published P2). Content in 10 or more other repositories: 40.0% | 35.6% of files, missing 58.7%
+  | 81.4%, and 62.6% (54.2 to 72.4) | 63.3% (58.4 to 67.7) of all missing files. Content in 1 to 9 others: missing
+  20.8% | 32.3%, 19.7% | 13.2% of missing files. Unique content: missing 27.2% | 23.6%, 17.7% | 23.6% of missing
+  files; inside 3,055 to 5,167 it is missing 50.3% | 43.3%, outside 19.6% | 17.6%.
+- Summary of causes as they now stand: (1) widely copied content, about 63% of the missing files, lost at the
+  same byte size where unique files are kept: a property of what code search returns, mechanism undocumented;
+  (2) the walk: one pass over a size misses files (second passes added 13 to 63%), and the sizes the crashed run
+  walked alone lose half of even unique content; (3) the 1,000-result limit at single sizes, about 2% of missing
+  files; (4) a floor of about 10% for unique content in the best-covered sizes, unexplained.
+- Step 5, design: a live probe, src/search_probe.py, to be run with a token (not run yet). For eight byte sizes
+  (four where one content has 200 or more dataset copies and the size holds 300 to 800 rows, four with 300 to 500
+  rows and no content over 5 copies; chosen by seed 20261008), the query filename:SKILL.md size:N is paged to the
+  end three times. Recorded: total_count, incomplete_results on any page, results returned, overlap between
+  repeats, and the most results sharing one blob SHA. It describes code search in December 2026, not July; it can
+  show whether identical queries return different or incomplete sets and whether copies of one blob are returned
+  in full. No threshold; descriptive.
+- Step 5, amendment before any query is run: no size with 300 to 500 rows has every content at 5 copies or
+  fewer, so the second group is sizes whose largest content has 25 copies or fewer.
+
+Why files are missing: predictions from the published design of the search engine (2026-12-22, before computing)
+- Premise, from the second author's knowledge and consistent with GitHub's changelog of 2023-03-10 (sorting
+  removed, separate rate limit): the REST code search endpoint is answered by the engine GitHub described in
+  "The technology behind GitHub's new code search" (2023). That post says: a document is a blob; the index is
+  sharded by Git blob SHA; a document carries the list of its locations (path, branch, repository); every query is
+  sent to every shard; documents are ordered by score and iterators "only read far enough to fetch the requested
+  number of results"; repositories are ingested as deltas against a similar repository, so that only "the blobs
+  unique to that repository" are crawled.
+- Predictions and tests, src/discovery_trace.py engine (no thresholds; each states what would count for it):
+  1. Shards. If some shards answered late or not at all (the documented incomplete_results case), losses fall on
+     whole ranges of blob SHA. Dataset side: distinct contents by the first two hex digits of file_sha should be
+     uniform (SHA-1); a chi-square statistic far above 255, or digits with clearly fewer contents, counts for it.
+     Repeated for the sizes 3,055 to 5,167 alone. Sample side: share missing by first hex digit of the blob SHA.
+  2. Score order. If results are cut in score order, copies in better-ranked repositories are kept. Sample side,
+     files whose content is held in 10 or more other repositories: share missing by the repository's stars (0, 1
+     to 9, 10 to 99, 100 and over) and by its creation date (before 2026, January to March 2026, April 2026 on),
+     from the dataset's repos table. A clear gradient counts for it.
+  3. Deltas. If a repository is indexed only for the blobs it does not share, then inside one repository the
+     shared files are the ones missing. Sample side: Mantel-Haenszel difference in share missing between content
+     held in 10 or more other repositories and content held in none, stratified by repository (repositories that
+     have both kinds). A large difference within repositories counts for it; near zero would mean the copying
+     pattern is a property of repositories, not of files.
+  4. Location lists. If an engine limit applies to the locations of one document, the number of dataset rows per
+     content should show a ceiling. Dataset side: the largest row counts per content, and per content within one
+     run.
+- Result (src/discovery_trace.py engine).
+  1. Shards: not supported. Distinct contents by two-digit SHA prefix are uniform: chi-square 280 on 255 degrees of
+     freedom for all sizes, 305 for 3,055 to 5,167 bytes, 265 for 7,134 and above (smallest prefix 7,072 contents,
+     largest 7,663, expected 7,336). Sample side, share missing by first hex digit: 26.8% for 0 and 34 to 43% for
+     the others, with no pattern.
+  2. Score order: mixed. Unique content is missing less in repositories with more stars (28.7% at 0 stars, 31.7% at
+     1 to 9, 14.0% at 10 to 99, 5.9% at 100 and over) and more in newer repositories (16.1% created before 2026,
+     24.7% January to March 2026, 35.6% April 2026 on). Copied content goes the other way with wide intervals
+     (55.8, 67.2, 71.8, 81.7% by stars; 81.3, 57.0, 56.3% by creation date).
+  3. Deltas: 443 repositories hold both kinds of file. Inside them copied content is missing 56.7% and unique
+     content 45.5%; Mantel-Haenszel difference within a repository +10.7 points (-2.0 to +30.0). The interval
+     includes zero, and unique content is missing far more in these repositories than in general (27%). So most of
+     the copying pattern sits between repositories, not between files of one repository.
+  4. Location lists: no ceiling short of the 1,000-result limit. The largest contents have 1,408, 1,252, 1,244
+     rows; within one run 970, 885, 855.
+- Follow-up to 3, design (before computing): if the loss is a property of repositories that hold copied content,
+  the share of a repository's files that are copied should predict how much of the repository is missing,
+  including its unique files. src/discovery_trace.py repos, P1: repositories grouped by the share of their root
+  skill files whose content is held in 10 or more other repositories (none; under half; half or more but not all;
+  all); for each group the number of repositories, the weighted share of files missing, the share of unique files
+  missing, and the share of repositories with every file missing or every file held.
+- Follow-up result (src/discovery_trace.py repos, P1), by the share of a repository's root skill files whose
+  content is held in 10 or more other repositories:
+  none (1,244 sampled, 71.5% of repositories): 19.5% of files missing (17.2 to 21.9); 61.8% of repositories complete;
+  under half (253, 9.7%): 31.0% missing; unique files missing 41.4% (23.3 to 56.7); 4.5% complete;
+  half or more but not all (352, 13.3%): 55.6% missing; unique files missing 56.0% (47.9 to 64.3); 1.8% complete;
+  all (136, 5.6%): 60.0% missing (51.7 to 67.2); 28.8% complete; every file missing in 5.0%.
+- Reading: the loss attaches to repositories. A unique file is missing 20% of the time in a repository with no
+  widely copied content and 56% of the time in a repository where most files are widely copied. Together with
+  prediction 3 this replaces "copies of one content are returned less often" by "repositories made largely of
+  widely copied skills are returned less completely, all their files included". Repository size is a possible
+  confounder (these repositories hold more files); coverage by size alone was flat from 6 names up (55 to 64%), so
+  size does not account for a gap of 20% against 56%. Which engine behaviour does this is not established: shard
+  loss is ruled out, a per-content limit is ruled out, and ordering by repository rank fits unique content (fewer
+  losses with more stars and age) but not copied content.
+
+Why files are missing: checks of the three-part account before it goes in the paper (2026-12-22, before computing)
+- src/discovery_trace.py verify. Four checks, each stated with what would undo the claim it tests.
+  V1. Second walks and growth. Claim: a second walk finds files the first walk missed. It would be undone if the
+      added rows were new files. Dataset side, for each twice-walked zone: of the rows the second walk added, the
+      share in repositories whose last push (repos.pushed_at) is before the first walk of that zone began, so that
+      the file was already there; and the share in repositories created after the first walk began.
+  V2. Walk effect without the copying confound. Files in repositories with no widely copied content only: share
+      missing by walk zone (as in step 2). The claim holds if the crashed run's zone (3,510 to 5,167) is clearly
+      highest and the twice-walked zones lowest.
+  V3. Repository effect without its confounders. Unique files only (content in no other repository), so the
+      file's own copying is fixed. Compare repositories where half or more of the files are widely copied with
+      repositories where none are, stratified by walk zone (7), repository size (1 to 5, 6 to 11, 12 to 23, 24 or
+      more root skill files) and creation period (before 2026, January to March 2026, April 2026 on):
+      Mantel-Haenszel difference, sample weights, bootstrap over repositories. The claim would be undone by a
+      difference near zero. The same stratification for creation period (April 2026 on against before 2026)
+      within repositories with no copied content.
+  V4. Repositories the dataset does not list. A repository enters the dataset only if at least one of its files
+      was returned, so the frame hides repositories lost whole. For repositories unchanged in the window, by
+      number of root skill files n = 1 to 6 and separately for repositories with no widely copied content: the
+      observed share of files held, and the per-file miss rate q that solves E[held | at least one held] =
+      n(1 - q)/(1 - q^n) (zero-truncated binomial, files independent). If q is similar across n = 2 to 6 the model
+      is tenable and q estimates the share of one-skill repositories absent from the dataset. Files of one
+      repository are positively correlated, which makes q an underestimate.
+- Verification result (src/discovery_trace.py verify).
+  V1. Holds. Of the rows a second walk added, the repository's last push precedes the first walk of that zone for
+      67.2% (3,055 to 3,509), 64.3% (5,168 to 5,801), 53.2% (5,802 to 6,994) and 63.7% (6,995 to 7,133); the
+      repository was created after the first walk began for 0.5%, 2.0%, 7.7% and 10.5%. Most additions are files
+      that were already there when the first walk passed.
+  V2. Partly as expected. Repositories with no widely copied content, share missing by zone: 151 to 3,054, 24.6%;
+      3,055 to 3,509 (two walks), 29.7%; 3,510 to 5,167 (crashed run), 35.2%; 5,168 to 5,801, 13.4%; 5,802 to
+      6,994, 6.7%; 6,995 to 7,133, 2.1%; 7,134 and above (one walk, run 5), 8.1%. The crashed run's zone is
+      highest, but the twice-walked zone below it is not low and the once-walked zone above 7,134 is. What
+      separates the zones is which runs searched them: sizes up to 5,167 bytes were searched by runs 2 and 3
+      (July 9 to 13), larger sizes by runs 4, 5 and 7 (July 13 to 20). This reading was made after seeing the
+      result, not before.
+  V3. Holds. Unique files, stratified by walk zone, repository size and creation period: repositories half or more
+      copied against none, crude 56.7% against 20.1%, within strata +27.1 points (+18.8 to +34.6). The creation
+      period does not hold: April 2026 on against before 2026, within strata +1.1 points (-5.2 to +6.9). The
+      "newer repositories lose more" pattern was confounded and is dropped.
+  V4. Tenable. Implied per-file miss rate for repositories with 2 to 6 files: all, 0.24, 0.27, 0.26, 0.34, 0.30;
+      no widely copied content, 0.17, 0.21, 0.17, 0.27, 0.23. No sampled repository of 2 to 6 files has every file
+      missing, as the frame requires. By this model about one in five one-skill repositories with ordinary content
+      is absent from the dataset altogether (more if files of one repository are lost together), which a repair
+      from the trees of listed repositories cannot restore.
+- Summary table following V2 and V3 (computed after seeing them; P1, re-searched sizes left out). Share missing,
+  files up to 5,167 bytes | 5,168 bytes and above | difference:
+  repositories with no widely copied content: 27.8% (25.0 to 30.7) | 8.3% (6.7 to 10.2) | +19.5 (+16.7 to +22.3);
+  repositories half or more copied: 65.4% (56.3 to 74.2) | 48.5% (35.9 to 63.9) | +16.9 (+9.4 to +23.6);
+  all files: 46.3% | 29.6% | +16.8 (+8.4 to +21.7). 46.8% of files are up to 5,167 bytes.
+- Account as it stands after verification. Two things predict whether a file is missing, and each holds within
+  levels of the other: (1) its size, by way of which mining runs searched that size (runs 2 and 3 below 5,168
+  bytes, runs 4, 5 and 7 above); (2) whether its repository is made largely of widely copied skills. The
+  1,000-result limit at single sizes adds about 2% of the missing files. Ruled out: deduplication into
+  artifact_siblings, loss of index shards, a limit per content, repository age, file-size crowding as the source
+  of the copying pattern. Not established: what in the search engine or the miner produces (1) and (2).
+- Consequences for the repair: unchanged in method (trees of listed repositories). Two additions: the repaired
+  rows are mostly copies of content the dataset already holds, which is why few downloads are needed; and the
+  repair cannot reach repositories the search never returned, about one in five one-skill repositories by V4.
+
+Two-factor table: robustness (2026-12-22, design before computing)
+- src/discovery_trace.py robust. The table of share missing by file size (up to 5,167 bytes; 5,168 and above) and
+  repository kind (no widely copied content; half or more widely copied) is recomputed on: P1; P1 without the five
+  repositories with the most weighted files; published P2; the tree-based project subset (variant (b) of
+  src/p2_tree_fence.py); and, on P1, with "widely copied" meaning content held in 2 or more, and in 100 or more,
+  other repositories in place of 10 or more. The account stands if every version shows both differences with the
+  same sign and intervals that exclude zero; any version that does not is reported.
+- Result (src/discovery_trace.py robust). Share missing: none copied, small | large; half or more copied, small |
+  large; then the size effect (none; half+) and the repository effect (small; large), in points:
+  P1: 27.8 | 8.3; 65.4 | 48.5; size +19.5 (16.7 to 22.3), +16.9 (9.4 to 23.6); repository +37.6 (28.3 to 46.9), +40.2
+  (27.4 to 55.5).
+  P1 without the five largest: 27.8 | 8.3; 72.2 | 61.0; size +19.5, +11.3 (5.9 to 16.4); repository +44.5 (39.1 to
+  49.9), +52.7 (46.3 to 58.9).
+  Published P2: 29.1 | 10.1; 78.8 | 72.2; size +19.0 (15.3 to 22.7), +6.6 (2.2 to 11.0); repository +49.7, +62.1.
+  Tree-based project subset: 25.6 | 9.4; 71.0 | 62.5; size +16.3 (13.4 to 19.2), +8.6 (2.8 to 14.5); repository
+  +45.4, +53.1.
+  P1, copied in 2 or more: 25.0 | 6.2; 53.5 | 34.2; size +18.8, +19.3; repository +28.5 (21.6 to 41.3), +28.0 (18.1
+  to 48.2). P1, copied in 100 or more: 37.8 | 23.3; 75.4 | 61.8; size +14.5, +13.6 (2.9 to 22.3); repository +37.6,
+  +38.5.
+- Reading: both differences have the same sign in all six versions and every interval excludes zero. The size
+  effect is smaller inside repositories of copied content (7 to 17 points) than outside (16 to 20). The account
+  stands.
+- Step 5, addition before any query is run: a range check. Two three-byte size ranges are chosen by the same seed:
+  one whose three sizes hold 1,200 to 2,400 dataset rows together (so a single query for the range should pass
+  the 1,000-result limit) and one holding 300 to 600 (so it should not). For each, the range query
+  filename:SKILL.md size:A..B and the three single-size queries are paged to the end once. Recorded: results
+  returned by the range and by the three sizes together, how many of the sizes' results the range lacks, and the
+  median stars (from the dataset's repos table, where listed) of results the range kept and dropped. If the
+  capped range lacks results the single sizes return, a range that is not split loses files; if the dropped
+  results sit in repositories with fewer stars, the cut follows repository rank.
+
+Independent review of the account (2026-12-22): the analysis it asked for, design before computing
+- A reviewer who saw only this log and the code objected that repository rank (stars) was never put in the strata,
+  that file-weighted rates lean on a few large repositories, and that the 5,167-byte cut was picked from six
+  boundaries after the fact. src/discovery_trace.py rank, P1, re-searched sizes left out:
+  R1. V3 again with stars added: unique files, repositories half or more copied against none, stratified by walk
+      zone, repository size and stars (0; 1 to 9; 10 or more). The repository effect stands if the difference stays
+      well above zero; it becomes a rank effect if it falls to near zero.
+  R2. Stars themselves: unique files in repositories with no copied content, 10 or more stars against 0, stratified
+      by walk zone and repository size.
+  R3. Repository-averaged two-factor table: each repository's share of missing files among its small and among
+      its large files, averaged over repositories with their weights, beside the file-weighted table.
+  R4. Every boundary: in repositories with no copied content, the difference in share missing between each zone
+      and the next, with intervals. The 5,168 cut is singled out only if its break is clearly the largest.
+- Forks are not a stratum: the frame holds non-fork repositories only.
+- Result (src/discovery_trace.py rank).
+  R1. Stands. Unique files, repositories half or more copied against none: +27.8 points within zone and repository
+      size (+19.9 to +35.8); +25.0 with stars added (+17.0 to +33.1).
+  R2. Stars matter on their own. Unique files in repositories with no copied content, 10 or more stars against
+      none: 9.8% against 23.6%; within zone and repository size -10.2 points (-14.1 to -6.4). Repository rank is a
+      third factor, smaller than the other two.
+  R3. Averaged over repositories, share missing up to 5,167 bytes | 5,168 and above: no copied content 21.1% | 6.0%,
+      difference +15.2 (+12.7 to +17.6); half or more copied 67.7% | 57.3%, +10.4 (+4.3 to +16.8). Repository effect
+      +46.5 (+41.6 to +51.4) among small files and +51.3 (+46.2 to +55.9) among large. Both effects hold when every
+      repository counts once.
+  R4. Each zone against the next, repositories with no copied content: -5.1 (-11.3 to +1.1); -5.5 (-10.9 to +0.2);
+      +21.8 at 5,168 bytes (+17.3 to +26.4); +6.7 (+2.5 to +10.7); +4.6 (-1.1 to +9.2); -6.0 (-9.7 to -0.9). The
+      break at 5,168 bytes is the largest by a factor of three.
+- Corrections to earlier wording, from the same review: second walks added 13 to 63% where the first walk had
+  finished, and 173% at 5,168 to 5,801, where the first walk was the run that crashed; "a per-content limit is ruled
+  out" is too strong (the largest counts within one run, 970, 885 and 855, sit just under the 1,000-result limit) and
+  becomes "no limit below the 1,000-result limit was found"; shard loss is excluded only in its persistent form
+  (chi-square 305 on 255 degrees of freedom in 3,055 to 5,167 is about p = 0.02); the "which runs" reading of the
+  size break is a reading, since run and size do not vary independently; content counted as unique may include
+  copies whose other copies were all missed, which biases copied-against-unique differences toward zero and
+  inflates the losses attributed to unique content.
+
+Independent code audit (2026-12-22): outcome and corrections to this log
+- A second reviewer, given the three new scripts and this log, found no error in the estimators (weighted ratios,
+  bootstrap, Mantel-Haenszel differences, zone and size bins, run assignment from the stamps) and listed the
+  following, all acted on here.
+- src/search_probe.py, fixed before its first run: a refused query (HTTP 422, 401, or a 403 that is not a rate
+  limit) now stops the run and is not saved as an empty result; rate limits wait for the time GitHub gives; server
+  errors and timeouts are retried; a query is paged until an empty page, since a short page is not proof of the
+  end; files are written whole or not at all; results at the 1,000 limit are flagged in the report.
+- Figures in this log that no committed command printed are now printed by src/discovery_trace.py extras
+  (attribution, the "all files" row, the size histogram, run 7's stamps). They reproduce as logged.
+- What the stamp means is not documented: discovered_at may be the run that first found a row or the run that
+  last found it. mining_runs counts more than the stamps for the three runs with a count (11,796 against 9,703;
+  1,328,473 against 1,152,811; 1,657,948 against 1,632,606), which either reading could explain. The claim is
+  therefore restated in a form true under both: a row carries one stamp, so where two runs walked the same
+  sizes, the smaller of the two stamp counts is a floor on the rows that one of the walks did not return. Shares
+  of rows carrying the less common stamp (re-searched sizes left out): 4 to 150 bytes, 18.0% (25,820 and 5,669);
+  3,055 to 3,509, 38.8% (146,220 and 92,652); 5,168 to 5,801, 32.4% (57,819 and 120,737); 5,802 to 6,994, 13.4%
+  (277,963 and 43,036); 6,995 to 7,133, 12.9% (34,005 and 5,044). "The second walk added N%" is withdrawn in favour
+  of these, and V1 is read as: in each range, most rows with the later stamp sit in repositories not pushed since
+  before the earlier walk, so the difference between the walks is not new files.
+- Earlier figures for these ranges mixed range limits (5,118 or 5,168; 7,133 or 7,167) and included a re-searched
+  size; the list above replaces them.
+- The low sizes between 3,055 and 5,167 bytes: 201 sizes, in 60 single sizes, 20 pairs, 26 runs of three, one of
+  five and three of six. "Most in runs of exactly three" was wrong: 96 of the 201 sizes are in runs of three or
+  six. No inference about the width of the queries is drawn.
+- Statements corrected: "up to 11 names every repository is in P2" holds for all but one sampled repository (one
+  has a dataset count above 11 and a tree count of 11 or less, so the tree count is not an upper bound in every
+  case); "the size effect is smaller inside repositories of copied content" holds in five of the six versions,
+  not at the threshold of 2 or more (19.3 against 18.8); the chi-square of 305 for 3,055 to 5,167 bytes is about
+  p = 0.02 and is described as "no sign of persistent shard loss", not "uniform".
+- V4: the truncation condition is "any SKILL.md of the repository returned", while n counts root skill files with
+  a recorded size. Repositories with other skill files are listed more easily than the model assumes, which
+  overstates q; correlated losses understate it. The two biases are of unknown balance, so the "one in five" is
+  not used as an estimate; the paper says only that coverage is conditional on a repository being listed.
+- Noted, not changed: the five largest repositories are chosen by weighted files present throughout in
+  p2_tree_fence.py and by weighted files with a recorded size in robust; the share of copied files per repository
+  is computed with the six re-searched sizes in repos and without them elsewhere; a repository with no creation
+  date falls in "before 2026" (1 of the 2,083 sampled repositories lack one, 1 lack a star count, and the repos
+  table has 0 duplicated names); the stratification of
+  V3 has eight zone levels because sizes under 151 bytes form their own.
+
+Reproduction and first probe query (2026-12-22, second author's machine, uv environment)
+- scripts/dec22_checks.sh reran steps 1 to 12 (src/p2_tree_fence.py, both modes; src/discovery_trace.py explore,
+  sample, crosstab, within, engine, repos, verify, robust, rank, extras). Every figure printed equals the figure
+  logged above.
+- The probe stopped at its second query, as built: the endpoint refused size:2945 with HTTP 422,
+  "ERROR_TYPE_QUERY_PARSING_FATAL unable to parse query". A bare size is not accepted; the range form is. Changed
+  before any single-size query ran: single sizes are sent as size:N..N. The report also prints distinct results
+  beside results returned.
+- The one query that ran, filename:SKILL.md size:2945..2947 at 17:17 UTC: total_count 2,604 on every page,
+  incomplete_results false on every page, ten pages of 100 results, and 886 distinct repository and path pairs
+  among the 1,000 results. So 114 of the 1,000 results of one paged query repeat an earlier result (the most
+  repeated blob appears 55 times across repositories, which is not the repetition meant here: the count is of
+  identical repository and path). A query cut at the limit therefore returns fewer than 1,000 distinct files, and
+  the files that the repeats displaced are not returned at all. This describes December 2026.
+
+Live probe: result (2026-12-22, 17:17 to 18:03 UTC; src/search_probe.py run and report; 31 queries)
+- Identical queries return identical results in identical order. Each of the eight sizes was paged three times,
+  about ten minutes apart; the result lists are equal position by position (one size lost one result between
+  repeats). No page of any query had incomplete_results set. Nothing here supports results that vary from one
+  query to the next, at least in December 2026.
+- A paged result list repeats files. Within one query the same repository and path comes back on a later page,
+  one to four pages on, identically in every repeat: 2,226 bytes, 1,000 results, 753 distinct; 2,947 bytes, 1,000
+  results, 725 distinct; 1,587 bytes, 1,000 and 890; 2,596 bytes, 1,000 and 976; the range 2,945 to 2,947, 1,000 and
+  886. Two queries under the limit also repeat: 2,807 bytes, 903 results, 867 distinct; 2,945 bytes, 904 and 864.
+  Nine of the fifteen distinct queries have no repeats. Where a list is cut at 1,000 the repeats take the place of
+  other files, so a query at the limit yields 725 to 976 distinct files, not 1,000.
+- total_count is lower on the first request for a query than afterwards, in 12 of the 15 distinct queries (for
+  example 336 then 463; 663 then 726; 777 then 903). For three sizes it starts under 1,000 and ends over it: 2,596
+  bytes, 982 then 1,051; 1,587 bytes, 994 then 1,072; 2,947 bytes, 890 then 1,021. A miner that splits a range when
+  the first total_count exceeds 1,000 would leave these three unsplit and receive a cut list. This matches the
+  dataset authors' remark that total_count "proved unreliable".
+- Copies of one content are returned. At 22,624 bytes 431 of the 463 results carry one blob SHA (the dataset has
+  452 copies of its largest content at that size); at 2,226 bytes 254 (dataset 269); at 2,596 bytes 238 (240); at
+  1,587 bytes 237 (228). The search today does not collapse copies of a content into one result, so the loss of
+  widely copied content measured for July is not explained by anything the probe shows.
+- Range check. The range 2,945 to 2,947 returned 886 distinct files; its three sizes queried one by one returned
+  2,502 (one of them at the limit). The range lacks 1,622 of those, 65%. What it kept is spread evenly over the
+  three sizes (282, 292 and 306) and does not differ in repository stars from what it dropped (median 1 and 1,
+  among repositories the dataset lists). The range 10,012 to 10,014, under the limit, returned exactly the 882
+  files of its three sizes. So a range is complete when it is under the limit and loses most of its files when it
+  is not, and the cut does not follow repository stars.
+- Reading. The probe shows, first hand and for December 2026, three ways a size-partitioned search loses files
+  without any error or flag: a range that is not split is cut at 1,000; the first total_count can sit under 1,000
+  for a query that holds more; and a paged list repeats some files in place of others. These bear on the size
+  and run pattern. It gives no mechanism for the repository pattern.
