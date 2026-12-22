@@ -1099,3 +1099,25 @@ Repeated content: wording after advisor review (2026-12-18)
   which exports and does not mine. No source for a mechanism.
 - The paper therefore reports the content split as an association. The abstract no longer says the loss "follows
   content", and the Results paragraph names the candidate mechanisms as untested hypotheses.
+
+Drift check: agreement, first run and the "delegated" sensitivity (2026-12-21)
+- First run of src/drift_check.py agreement with both coders' sheets complete (60 labels each, no resolved.csv):
+  Cohen's kappa 0.87 (0.74 to 0.97), raw agreement 0.93, four disagreements (sids 5, 10, 24, 31). The shares
+  printed at this point use agreed labels only and are not the reported figures.
+- "Delegated" sensitivity, rule fixed here before it is computed (the guide of 2026-12-16 promised the figure but
+  not the rule for sheets that differ): a pair is delegated when either coder's notes contain the word
+  "delegated" (union; 10 pairs on the first run, 7 noted by both). Two figures are added to the agreement step,
+  with the same weights and bootstrap as the label shares:
+  (a) set aside: the substantive share among pairs that are not delegated;
+  (b) lower bound: the substantive share with delegated pairs kept in the denominator and counted as not
+      substantive.
+  The reported estimate stays the share over all 60 with disagreements resolved; (a) and (b) go in the paper only
+  as a one-clause sensitivity.
+- Disagreements are settled by the two coders together in labelling/drift-60/resolved.csv (sid, label), without
+  changing either coder's sheet.
+- Result with disagreements resolved (labelling/drift-60/resolved.csv: sid 5 adapted, 10 substantive, 24
+  substantive, 31 adapted; n = 60; weighted, 95% interval): substantive 56.9% (39.2 to 74.2), adapted 40.6% (23.3 to
+  58.2), cosmetic 2.6% (0.0 to 6.9). Cohen's kappa 0.87 (0.74 to 0.97), raw agreement 0.93. Share of diverged names
+  that are substantive 50.3% (34.3 to 66.3); share of mirrored names substantively diverged 11.7% (7.7 to 16.4).
+  Delegated sensitivity (10 of 60 pairs): set aside 50.4% (31.0 to 70.4); lower bound 43.9% (26.3 to 62.3).
+  These are the figures in the paper.

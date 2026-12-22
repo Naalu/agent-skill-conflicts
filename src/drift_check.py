@@ -311,6 +311,15 @@ def read_coder(path: str) -> pd.Series:
     return d.set_index("sid").label
 
 
+def noted(path: str, word: str) -> pd.Series:
+    """True per sid where the coder's notes contain the word."""
+    try:
+        d = pd.read_csv(path, dtype={"sid": int}, encoding="utf-8")
+    except UnicodeDecodeError:
+        d = pd.read_csv(path, dtype={"sid": int}, encoding="cp1252")
+    return d.set_index("sid").notes.fillna("").astype(str).str.lower().str.contains(word)
+
+
 def kappa(a: np.ndarray, b: np.ndarray) -> float:
     po = float(np.mean(a == b))
     pe = sum(float(np.mean(a == k)) * float(np.mean(b == k)) for k in LABELS)
@@ -351,6 +360,15 @@ def agreement() -> None:
         print(f"   {lab:12s} {(w * x).sum() / w.sum():.3f} ({np.percentile(b_, 2.5):.3f} to {np.percentile(b_, 97.5):.3f})")
         if lab == "substantive":
             sub_point, sub_boot = (w * x).sum() / w.sum(), b_
+
+    # run log, 2026-12-21: pairs either coder noted as "delegated" (steps replaced by a pointer to unseen text)
+    deleg = (noted(f"{LAB}/coder-a.csv", "delegated") | noted(f"{LAB}/coder-b.csv", "delegated")).reindex(df.index).to_numpy()[keep]
+    sub = (r == "substantive").astype(float)
+    print(f"\nSensitivity: {int(deleg.sum())} of {len(r)} pairs noted 'delegated' by either coder")
+    for label, num, den in (("substantive, delegated pairs set aside", sub * ~deleg, (~deleg).astype(float)),
+                            ("substantive, delegated counted as not substantive", sub * ~deleg, np.ones(len(r)))):
+        b_ = (w * num)[idx].sum(axis=1) / (w * den)[idx].sum(axis=1)
+        print(f"   {label:52s} {(w * num).sum() / (w * den).sum():.3f} ({np.percentile(b_, 2.5):.3f} to {np.percentile(b_, 97.5):.3f})")
 
     per = pd.read_csv(f"{RQ1}/per_repo.csv").reset_index(drop=True)
     d = pd.read_csv(f"{OUT}/classes.csv")
