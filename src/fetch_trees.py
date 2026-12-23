@@ -104,7 +104,7 @@ def main():
         blobs = d.get("blobs") or {}
         missing = [p for p in gh_skills if p not in ds_paths]
         extra = sorted(ds_paths - set(gh_skills))
-        # byte-exact question. file_sha in GitSkills is the git blob SHA (checked on wilsonfreitas/awesome-quant),
+        # byte-exact question. file_sha in GitSkills is the git blob SHA (checked on one repository),
         # so a GitHub path the dataset lacks splits three ways by its blob SHA:
         #   dropped_twin   the same SHA is in the dataset at another path of this repository: an identical copy
         #                  that existed in July and was not returned by the search (or was added since as a copy)
