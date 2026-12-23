@@ -1,29 +1,8 @@
 \section{Discussion}
 \label{sec:discussion}
 
-The missing files matter most for questions about how common something is within repositories, such as how many
-skills a project offers or whether it mirrors a skill. In the one case we tested, they mattered less for a rate
-among the files the dataset does hold.
+\textbf{For users of GitSkills.} Counts of root skill files per repository are too low in the dataset, and so are skills per project and any measure that needs two files of one repository. Reuse across repositories is understated most. A study tracing how far a skill has spread would see about one in seven of the repositories that carry a content found in 100 or more of them (13.7\%).
 
-\textbf{For users of GitSkills.} A study that counts within repositories should measure its sample from git trees at
-the snapshot, as we did, or run the repair script first. A study of individual files should expect the lost files to
-differ from the held ones: they are more often content repeated across repositories, and they are missing more often
-under \code{.agents} (54.6\%) than under \code{.claude} (36.7\%) or \code{.cursor} (30.4\%). For future collection,
-splitting a full size range on a second key such as the path, and logging each query's range and count, would let
-such losses be found.
+\textbf{Repair.} Our package holds rebuilt rows for the 108,619 available frame repositories, including 470,361 root skill files present throughout that the dataset lacks (path and SHA only). Rebuilt from the sample's REST trees, rows reproduce the path of 99.3\% of the dataset's rows and the path and SHA of 97.9\%.
 
-\textbf{For tool builders.} A product that reads several agent directories sees both copies of a mirrored name.
-The Gemini CLI and OpenCode documentation gives a precedence rule for that case and mentions no
-warning~\cite{geminicliskills,opencodeskills}.
-
-\textbf{Competing skills.} We had also planned to measure how often differently named skills in one list compete
-for the same request. Two coders labeled 180 pairs and reached $\kappa = 0.61$ (95\% CI 0.49 to 0.72; 0.58 on the
-151 English pairs), at the edge of the 0.60 we had set in advance. We release the labels and the codebook, revised
-since and not retested, and leave the estimate to future work.
-
-\textbf{Limitations.} We measured files named SKILL.md under root agent directories on the default branch. A skill
-is a folder, and we did not compare its other files. Files elsewhere in a repository or on other branches are not
-counted, and symlinked directories are invisible in a tree. Any directory of the form \code{.<agent>} counts as an
-agent directory, whether or not a product reads it. We cannot measure repositories that the search never returned.
-Of the sampled repositories, 8 to 10\% per stratum were unavailable, and we assume they resemble the rest of their
-stratum. Skills are named by folder, not by the front-matter name. The substantive share rests on 60 pairs, and in ten of them one copy hands its steps to text we did not read; without those pairs it is 50.4\%.
+\textbf{Limitations.} We measured files on the default branch, and symlinked directories are invisible in a tree. Every figure is conditional on the dataset holding a skill file of the repository, which favors the dataset. The replay did not rerun the mining: it describes December 2026 and 250 files that were indexed then (188 at sizes under the cap), in repositories unchanged since July. In the sample, whether content is widely copied is judged from the dataset. The labels come from two authors who knew the aim, which may bias them toward differences.

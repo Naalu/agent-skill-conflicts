@@ -1,16 +1,9 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-In the project repositories it lists, GitSkills holds about half of the skill files under root agent directories.
-Crowding at single file sizes, where the code-search cap can bind, accounts for little of the loss. The loss
-concentrates in content that is repeated across repositories, and separating the candidate causes needs the search's
-own logs. Measured from both sources on the same repositories, the dataset undercounts mirrored skills by about a
-third and gives a similar rate of divergence.
-Studies that count within repositories should measure from git trees or repair the dataset first. Our code, labels
-and aggregate results are available at \replicationurl{} (release \releasetag).
+We compared GitSkills with the git trees of the repositories where it holds a root skill file, in a sample and then in a census of 103,071 repositories. In about half of them the dataset lacks at least one root skill file, and in 71\% of those that have more than one. The loss grows with reuse, which the dataset is offered to study: for content that 100 or more repositories carry, the dataset shows 14\% of them. Counted from the dataset, skill names kept in two or more agent directories are 47\% as many as in the trees. A December 2026 replay on 250 files points to code search, which returned some copies of identical content and not others. Other datasets mined by code search across repositories may share the loss; a safer recipe is to use search to find repositories and to read their trees for the files. Studies that count root skill files within repositories can start from our rebuilt rows, archived with our code and labels at \archiveurl.
 
 \section*{Acknowledgment}
-We used Claude (Anthropic) as a writing assistant. It helped draft and edit the text, mainly in the abstract and
-Sections~\ref{sec:data_method} to~\ref{sec:conclusion}, working from our results.
+We used Claude (Anthropic) as a writing assistant. It helped draft and edit the text of all sections, working from our results.
 It also helped write the analysis scripts, which we reviewed, tested and ran.
 The study design, labeling, analysis and conclusions are our own, and we take full responsibility for the content.

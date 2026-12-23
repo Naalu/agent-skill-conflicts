@@ -219,5 +219,143 @@ def names() -> None:
     print(f"mirrored names diverged: tree {100 * tdv / tm:.1f}%, dataset {100 * ddv / dm:.1f}%")
 
 
+def copies() -> None:
+    """Loss by how many census repositories carry a content (run log, 2026-12-23, "Copies across repositories")."""
+    import csv
+    import gzip
+    import statistics
+
+    shown = {}  # (repository, content) -> does the dataset hold at least one of the files
+    with gzip.open("results/rebuilt_rows.csv.gz", "rt", newline="", encoding="utf-8", errors="surrogateescape") as fh:
+        for row in csv.DictReader(fh):
+            if row["root_skill_file"] == "1" and row["present_throughout"] == "1":
+                key = (row["repo_sha256"], row["blob_sha"])
+                shown[key] = shown.get(key, False) or row["held_by_dataset"] == "1"
+    n, k = collections.Counter(), collections.Counter()
+    for (_, sha), held in shown.items():
+        n[sha] += 1
+        k[sha] += held
+    pairs = sum(n.values())
+    print(f"contents {len(n):,}; (repository, content) pairs {pairs:,}; shown by the dataset {100 * sum(k.values()) / pairs:.1f}%")
+    for label, lo, hi in (("1", 1, 1), ("2 to 9", 2, 9), ("10 to 99", 10, 99), ("100 or more", 100, 10**9)):
+        sel = [s for s, c in n.items() if lo <= c <= hi]
+        a, b = sum(n[s] for s in sel), sum(k[s] for s in sel)
+        print(f"  carried by {label:12s} repositories: contents {len(sel):9,}; pairs {a:9,} ({100 * a / pairs:4.1f}%); shown {100 * b / a:.1f}%")
+    top = sorted(n, key=lambda s: (-n[s], s))[:100]
+    print(f"100 most carried contents: {n[top[-1]]:,} to {n[top[0]]:,} repositories each; pooled share shown "
+          f"{100 * sum(k[s] for s in top) / sum(n[s] for s in top):.1f}%; median {100 * statistics.median(k[s] / n[s] for s in top):.1f}%")
+
+
+def reconcile() -> None:
+    """Sample against census on counts of names (run log, 2026-12-23, "Sample and census counts of names, reconciliation")."""
+    import re
+
+    import duckdb
+    import numpy as np
+    import pandas as pd
+
+    root = re.compile(r"^(\.[A-Za-z0-9_\-]+)/skills/([^/]+)/SKILL\.md$")
+
+    def cat(paths: dict) -> tuple:
+        copies = collections.defaultdict(list)
+        for path, sha in paths.items():
+            m = root.match(path)
+            if m:
+                copies[m.group(2).lower()].append((m.group(1), sha))
+        mirrored = [c for c in copies.values() if len({d for d, _ in c}) >= 2]
+        diverged = [c for c in mirrored if len({s for _, s in c}) >= 2]
+        return len(mirrored), len(diverged)
+    cen = census()
+    ok = {k: r for k, r in cen.items() if r["status"] == 200}
+    con = duckdb.connect()
+    con.execute("CREATE TABLE want(repo VARCHAR)")
+    con.execute("INSERT INTO want SELECT unnest(?)", [[r["repo"] for r in ok.values()]])
+    ds = collections.defaultdict(dict)
+    for repo, path, sha in con.execute("""SELECT repo_full_name, path, file_sha FROM read_parquet('data/interim/slim/*.parquet')
+                                          WHERE repo_full_name IN (SELECT repo FROM want)""").fetchall():
+        ds[repo.lower()][path] = sha
+    val = {}  # repository -> (tree mirrored, tree diverged, dataset mirrored, dataset diverged), or None without a file throughout
+    for key, rec in ok.items():
+        end = {p: s for p, s in (rec["blobs"] or {}).items() if root.match(p)}
+        start = None if rec.get("start") is None else rec["start"].get("blobs") or {}
+        thr = {p: s for p, s in end.items() if start is None or p in start}
+        val[key] = cat(thr) + cat(ds[key]) if thr else None
+    names4 = ("tree mirrored", "tree diverged", "dataset mirrored", "dataset diverged")
+
+    def per100(num, den):
+        return 100 * num / den
+
+    # (a) the same sampled repositories, read twice
+    per = pd.read_csv("data/private/rq1/per_repo.csv")
+    per = per[per.throughout > 0].copy()
+    per["key"] = per.repo.str.lower()
+    both = per[[val.get(k) is not None for k in per.key]].copy()
+    cv = np.array([val[k] for k in both.key], dtype=float)
+    rv = both[["tree_mirrored", "tree_diverged", "ds_mirrored", "ds_diverged"]].to_numpy(float)
+    print(f"(a) sampled repositories with a file present throughout: REST read {len(per):,}; also in the census read {len(both):,}")
+    for j, nm in enumerate(names4):
+        print(f"    {nm}: equal in {100 * (cv[:, j] == rv[:, j]).mean():.1f}% of repositories; totals REST {rv[:, j].sum():.0f}, census {cv[:, j].sum():.0f}")
+    w = both.weight.to_numpy(float)
+    wa = per.weight.to_numpy(float)
+    ra = per[["tree_mirrored", "tree_diverged", "ds_mirrored", "ds_diverged"]].to_numpy(float)
+    real = [per100((w * cv[:, j]).sum(), w.sum()) for j in range(4)]  # the real sample, measured from the census reads, as the draws of (c) are
+    print("    weighted per 100, REST read, all sampled: " + ", ".join(f"{nm} {per100((wa * ra[:, j]).sum(), wa.sum()):.1f}" for j, nm in enumerate(names4)))
+    print("    weighted per 100, REST read, those in both: " + ", ".join(f"{nm} {per100((w * rv[:, j]).sum(), w.sum()):.1f}" for j, nm in enumerate(names4)))
+    print("    weighted per 100, census read, those in both: " + ", ".join(f"{nm} {per100((w * cv[:, j]).sum(), w.sum()):.1f}" for j, nm in enumerate(names4)))
+
+    # (b) concentration in the census
+    allv = np.array([v for v in val.values() if v is not None], dtype=float)
+    print(f"(b) census repositories with a file present throughout: {len(allv):,}")
+    for j in (0, 1):
+        col = np.sort(allv[:, j])[::-1]
+        tot = col.sum()
+        print(f"    {names4[j]}: total {tot:,.0f} ({per100(tot, len(col)):.1f} per 100); repositories with any {int((col > 0).sum()):,}; largest {col[0]:,.0f}; "
+              + "; ".join(f"top {k:,} hold {100 * col[:k].sum() / tot:.1f}%" for k in (10, 100, 1000)))
+
+    # (c) sampling distribution of the sample's design, drawn from the frame and measured from the census reads
+    ws = pd.DataFrame(con.execute("SELECT repo, p1, p2, n_dirs, n_names FROM read_parquet('data/interim/working_set.parquet')").fetchall(),
+                      columns=["repo", "p1", "p2", "n_dirs", "n_names"])
+    ws = ws[ws.p1.astype(bool)].sort_values("repo").reset_index(drop=True)
+    ws["p2"] = ws.p2.astype(bool)
+    st = pd.Series("p2_1dir_1name", index=ws.index)
+    st[(ws.n_dirs == 1) & (ws.n_names >= 2)] = "p2_1dir_2plus"
+    st[ws.n_dirs >= 2] = "p2_2plus_dirs"
+    st[~ws.p2] = "not_p2"
+    alloc = {"p2_1dir_1name": 400, "p2_1dir_2plus": 800, "p2_2plus_dirs": 800, "not_p2": 300}
+    keys = ws.repo.str.lower().to_numpy()
+    cells = {}
+    for name in alloc:
+        ks = keys[(st == name).to_numpy()]
+        avail = np.array([k in ok for k in ks])
+        has = np.array([val.get(k) is not None for k in ks])
+        v = np.array([val[k] if val.get(k) is not None else (0, 0, 0, 0) for k in ks], dtype=float)
+        cells[name] = (avail, has, v)
+        print(f"(c) stratum {name}: frame {len(ks):,}; available {int(avail.sum()):,}; with a file throughout {int(has.sum()):,}")
+    num = sum(len(a) / a.sum() * v.sum(axis=0) for a, h, v in cells.values())
+    den = sum(len(a) / a.sum() * h.sum() for a, h, v in cells.values())
+    pop = 100 * num / den
+    print("    frame value, weighted by stratum for the unavailable: " + ", ".join(f"{nm} {pop[j]:.1f}" for j, nm in enumerate(names4)))
+    rng = np.random.default_rng(20261223)
+    sims = np.empty((2000, 4))
+    for r in range(2000):
+        nu, de = np.zeros(4), 0.0
+        for name, n in alloc.items():
+            avail, has, v = cells[name]
+            idx = rng.choice(len(avail), size=n, replace=False)
+            wt = len(avail) / avail[idx].sum()
+            nu += wt * v[idx].sum(axis=0)
+            de += wt * has[idx].sum()
+        sims[r] = 100 * nu / de
+    stats = {"tree mirrored": (sims[:, 0], real[0]), "dataset mirrored": (sims[:, 2], real[2]),
+             "mirrored, tree minus dataset": (sims[:, 0] - sims[:, 2], real[0] - real[2]),
+             "mirrored, dataset over tree": (sims[:, 2] / sims[:, 0], real[2] / real[0]),
+             "tree diverged": (sims[:, 1], real[1]), "dataset diverged": (sims[:, 3], real[3]),
+             "diverged, tree minus dataset": (sims[:, 1] - sims[:, 3], real[1] - real[3]),
+             "diverged, dataset over tree": (sims[:, 3] / sims[:, 1], real[3] / real[1])}
+    for nm, (x, obs) in stats.items():
+        lo, med, hi = np.percentile(x, [2.5, 50, 97.5])
+        print(f"    {nm}: 2.5th {lo:.2f}, median {med:.2f}, 97.5th {hi:.2f}, mean {x.mean():.2f}; the sample's estimate {obs:.2f} is at percentile {100 * (x <= obs).mean():.1f}")
+
+
 if __name__ == "__main__":
-    {"validate": validate, "estimate": estimate, "outside": outside, "names": names}.get((sys.argv[1:] or [""])[0], lambda: sys.exit(__doc__))()
+    {"validate": validate, "estimate": estimate, "outside": outside, "names": names, "copies": copies, "reconcile": reconcile}.get((sys.argv[1:] or [""])[0], lambda: sys.exit(__doc__))()

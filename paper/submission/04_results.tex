@@ -1,110 +1,119 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{RQ1: The dataset holds about half the skill files}
+We report coverage (\ref{sec:coverage}), four checks on the loss (\ref{sec:valid}), which files are lost and why (\ref{sec:cause}), and the effect on counts and on one study (\ref{sec:rq2}, \ref{sec:mirror}).
+\subsection{RQ1: Half the repositories are incomplete}
 \label{sec:coverage}
 
-In project repositories, GitSkills holds 54.3\% of the root skill files that were present throughout the mining
-window (95\% CI 51.3 to 57.5; Table~\ref{tab:estimates}), and half of these repositories (50.1\%) are complete. The
-estimate is conditional on the repository being in the dataset, so coverage of such files across GitHub is lower.
-Across all of P1 the estimate is 62.6\% (54.0 to 67.7). That interval is wide because five very large repositories
-outside P2 carry 44\% of the weighted files.
+We call a repository \emph{incomplete} when the dataset lacks at least one of its root skill files that was
+present throughout the mining window. In the census, 52.2\% of 103,071 repositories are incomplete. The sample gives 53.7\% (51.2 to 56.2; Table~\ref{tab:estimates}). Unless marked as census, the percentages below come from the sample, and each census figure in this subsection and the next lies inside the sample's interval.
+Of repositories with two or more such files (73\%), 73.3\% are incomplete (71.0 to 75.6; census 71.3\%).
 
-\subsection{RQ1: Why files are missing}
+Of the 1,200,080 files in the census, the dataset holds 60.8\%. The sample gives 62.6\% (54.0 to 67.7). The census could not measure 12,304 frame repositories (10.2\%) that were no longer available; another 5,548 had no root skill file present throughout, and three repository names are duplicates. If every unavailable repository had such a file, the census share of incomplete repositories would be between 46.6\% (all complete) and 57.3\% (all incomplete).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\begin{scope}[xshift=0cm]
+\draw (0,0) -- (3.3,0); \draw (0,0) -- (0,1.5);
+\draw (0,0.000) -- (-0.05,0.000) node[left,inner sep=1pt] {0};
+\draw (0,0.750) -- (-0.05,0.750) node[left,inner sep=1pt] {50};
+\draw (0,1.500) -- (-0.05,1.500) node[left,inner sep=1pt] {100};
+\node[below] at (1.65,-0.26) {(a) repositories carrying the content};
+\node[rotate=90] at (-0.66,0.75) {repositories shown (\%)};
+\fill[figcensus] (0.130,0) rectangle (0.695,1.269); \node[above,inner sep=1pt] at (0.412,1.269) {85}; \node[below,inner sep=1.5pt] at (0.412,0) {1};
+\fill[figcensus] (0.955,0) rectangle (1.520,1.182); \node[above,inner sep=1pt] at (1.238,1.182) {79}; \node[below,inner sep=1.5pt] at (1.238,0) {2--9};
+\fill[figcensus] (1.780,0) rectangle (2.345,0.624); \node[above,inner sep=1pt] at (2.062,0.624) {42}; \node[below,inner sep=1.5pt] at (2.062,0) {10--99};
+\fill[figcensus] (2.605,0) rectangle (3.170,0.205); \node[above,inner sep=1pt] at (2.888,0.205) {14}; \node[below,inner sep=1.5pt] at (2.888,0) {100+};
+\end{scope}
+\begin{scope}[xshift=4.55cm]
+\draw (0,0) -- (3.3,0); \draw (0,0) -- (0,1.5);
+\draw (0,0.000) -- (-0.05,0.000) node[left,inner sep=1pt] {0};
+\draw (0,0.750) -- (-0.05,0.750) node[left,inner sep=1pt] {50};
+\draw (0,1.500) -- (-0.05,1.500) node[left,inner sep=1pt] {100};
+\node[below] at (1.65,-0.26) {(b) status in the dataset};
+\node[rotate=90] at (-0.66,0.75) {files returned (\%)};
+\fill[figother] (0.130,0) rectangle (0.695,1.500); \draw (0.412,1.374) -- (0.412,1.500); \node[above,inner sep=1pt] at (0.412,1.500) {100};
+\fill[figcopied] (0.955,0) rectangle (1.520,1.350); \draw (1.238,1.154) -- (1.238,1.441); \node[above,inner sep=1pt] at (1.238,1.441) {90};
+\fill[figother] (1.780,0) rectangle (2.345,1.031); \draw (2.062,0.771) -- (2.062,1.231); \node[above,inner sep=1pt] at (2.062,1.231) {69};
+\fill[figcopied] (2.605,0) rectangle (3.170,0.405); \draw (2.888,0.273) -- (2.888,0.571); \node[above,inner sep=1pt] at (2.888,0.571) {27};
+\node[below,inner sep=1.5pt] at (0.825,0) {held}; \node[below,inner sep=1.5pt] at (2.475,0) {missing};
+\end{scope}
+\fill[figother] (4.55,1.92) rectangle (4.71,2.06); \node[right,inner sep=1pt] at (4.73,1.99) {other content}; \fill[figcopied] (6.25,1.92) rectangle (6.41,2.06); \node[right,inner sep=1pt] at (6.43,1.99) {widely copied};
+\end{tikzpicture}
+\caption{(a) Census: of the repositories that carry a file content in a root skill file, the share in which the dataset holds it, by the number of repositories carrying that content (42\%, 19\%, 27\% and 12\% of repository--content pairs). (b) Replay: share of files that a search by exact file size returned in December 2026 where it reported under 1,000 results, by whether the dataset holds the file ($n = 42$, 40, 32 and 74, left to right; 95\% Wilson intervals that treat files as independent).}
+\label{fig:spread}
+\end{figure}
+
+\subsection{RQ1: Four checks on the loss}
+\label{sec:valid}
+
+\textbf{New files.} GitHub's index is partial~\cite{gitskills}. If files too new to be indexed were the cause, repositories unchanged for some time would be nearly complete. Where the snapshot commit is more than 30 days older than the
+start of mining (46\% of repositories), 53.3\% are incomplete (49.6 to 56.9) and the dataset holds 59.2\% of the
+files.
+
+\textbf{Invalid files.} A tree does not show whether a missing file is a valid skill, but the dataset holds the content of 82.6\% of the missing files (78.1 to 85.7) in some other row, so its own validity flag applies to them: 99.6\% are valid skills (99.2 to 99.8).
+
+\textbf{Outside root directories.} Frame repositories also have 433,622 SKILL.md files elsewhere in their trees; the dataset holds 70.1\% of them (census; sample: 59.3\%, 43.8 to 74.2).
+
+\textbf{Outside the frame.} In the sample of 2,000 repositories outside the frame, the dataset also lacks a SKILL.md file that was present throughout in 34.9\% of the 1,754 we could measure (32.7 to 37.1). It holds 74.9\% of their files (67.8 to 80.5), against 63\% of all SKILL.md files in frame repositories (census).
+
+\subsection{RQ1: Where the loss falls}
 \label{sec:cause}
 
-\textbf{Dropped duplicates.} Identical copies of a file the dataset holds for the same repository are only 6.9\% of
-missing files in project repositories (5.1 to 9.1), so a rule that dropped repeated files within a repository does
-not explain the gap.
+\textbf{The loss grows with reuse.} In the census we counted, for each file content (the blob SHA of a root skill file), the repositories that carry it. The dataset holds the content in 84.6\% of them when only one repository carries it, in 78.8\% when two to nine do, in 41.6\% when 10 to 99 do and in 13.7\% when 100 or more do (Fig.~\ref{fig:spread}a). For the 100 most carried contents, each in 271 to 2,869 repositories, it shows 9.5\% of those repositories.
 
-\textbf{The search cap.} Code search returns at most 1,000 results per query~\cite{github-search,dabic2021sampling}.
-GitSkills partitioned its search by file size, ``splitting any range with more than 1,000 results until every range
-could be retrieved completely''~\cite{gitskills}. A range one byte wide cannot be split, and six sizes hold more
-than 1,000 files in the dataset itself (up to 1,622 at 4,440 bytes), which suggests that the seven mining runs
-the dataset records did not all return the same files. We read each sampled file's size from its tree (sizes matched the
-dataset's for all 23,447 held files) and counted the dataset's files at that size. In project repositories, the
-dataset lacks 77.6\% of files at the 53 sizes with 900 or more (95\% CI 68.9 to 85.5), 64.4\% at sizes with 500 to
-899, and 42.3\% (39.0 to 45.3) at sizes with fewer than 500. Crowded sizes lose more, so the cap contributes. But
-only 1.9\% of missing files (1.4 to 2.5) lie at sizes with 900 or more and 21.7\% at sizes with 500 or more, and
-files of 10~KB or more, where no single size is crowded, are missing at 45.4\%. The ratio of the lowest to the
-highest rate is 0.545 (0.484 to 0.623); we had set one half in advance as the mark of a main cause, and the interval
-includes it. We conclude that crowding at a single size accounts for little of the loss. The cap binds per query, however, not
-per size: a range wider than one byte is cut at 1,000 if it was never split, which the authors report could happen
-because \code{total\_count} proved unreliable~\cite{gitskills}.
+\textbf{Copying or file size?} The dataset was mined in slices of file size, so a loss caused by one mining run or by the 1,000-result cap would follow size, not content. We compared the two in the sample, in an exploratory analysis chosen after seeing earlier results; its differences are associations. Content is \emph{widely copied} if the dataset holds it from 10 or more other repositories. A file is small if under 5,168 bytes, a boundary between two mining runs, and its size is crowded, a proxy for the cap, if the dataset holds 500 or more files of that size. Holding the other two properties fixed, widely copied files are missing 36.2 points more often (23.6 to 48.5), small files 18.7 (14.3 to 21.5) and files of crowded sizes 2.7 ($-3.0$ to 5.3).
 
-\textbf{Repeated content.} The clearest pattern is in content. Of the missing files, 76.4\% (72.8 to 79.6) carry a
-blob SHA that the dataset holds from another repository, against 35.5\% of held files. Files with such content are
-missing at 64.5\% (60.8 to 68.0), and the rest at 23.6\% (21.4 to 25.8). The split persists at sizes with fewer than
-500 files (60.1\% against 24.0\%). Deduplication by design does not explain it: the dataset keeps every copy as a
-row, and its table of sibling files records only 0.16\% of the missing files (0.02 to 0.37). We report this as an association, not a cause. A search that returns only some copies of the same content would
-produce it, as would ranges cut at the cap without being split or the four mining runs recorded as crashed; these
-remain hypotheses that the search's own logs could test.
-
-\textbf{Indexing lag.} Missingness does not vary with how recently a repository changed: files are missing at 45.2\%
-in repositories whose snapshot commit is more than 90 days before the window and at 43.0\% in those that changed
-during it. A lag in indexing, or commits pushed after their date, would predict the opposite.
-
-\subsection{RQ1: Repair}
-\label{sec:repair}
-
-The trees that measure the gap can also close it. For a repository, the tree at the snapshot commit gives a row
-(path and SHA) for every SKILL.md, and only SHAs the dataset lacks anywhere need a download. On the 2,083 sampled
-repositories, the script reproduces the path of 99.3\% of the dataset's own rows and the path and SHA of 97.9\%
-(the others changed between the search and the end of the window), and it adds 21,675 rows, of which 82.5\% carry
-a SHA the dataset already holds. Counting two calls for commit and tree plus one per new SHA, the weighted cost is
-3.4 REST calls per repository, and 60\% of repositories need no download. All of P1 would take about 416,000 calls,
-under four days with one token~\cite{github-ratelimit}. It rebuilds the path and SHA columns only. It does
-not rebuild commit history, does not expand truncated trees, and cannot recover repositories the search never
-returned or ones deleted since.
+\textbf{Indexed, but not returned in a replay.} In December 2026, for 400 sampled repositories with two or more root skill files whose head was still the snapshot commit, we asked the REST code search (\code{/search/code}) for the SKILL.md files of one repository at a time (\code{filename:SKILL.md repo:}\textit{name}, all pages). It returned 85.2\% of the files the dataset lacks (75.4 to 99.3) and 87.9\% of those it holds (79.7 to 98.5). Most of the missing files are thus in GitHub's index, at least in December. We then ran the dataset's kind of query, all SKILL.md files of one exact byte size (\code{filename:SKILL.md size:}$n$\code{..}$n$), for 150 missing and 100 held files drawn at random from those the first query had found. Where the reported count stayed under 1,000 (188 files from 96 repositories), the query returned 95.1\% of the held files (78 of 82) and 39.6\% of the missing ones (42 of 106), a difference of 55.5 points (42.7 to 69.9, resampling repositories). For widely copied content the shares are 90\% and 27\% (Fig.~\ref{fig:spread}b). All 68 files it left out had content that it returned from another repository: it left out 68 of the 159 files with such content and none of the remaining 29. For 52 of the 64 missing files left out, the reported \code{total\_count} was no larger than the number of results returned, and \code{incomplete\_results}, which signals a timeout~\cite{github-search}, was never set. Held and missing describe July's mining, so the gap in December suggests that the omissions are largely stable. The replay reproduces 60\% of the loss among these files (64 of 106). The rest, like the gap for small files, may arise in July's index or the collection run, which we could not observe.
 
 \begin{table}[t]
 \centering
-\caption{Estimates from 2,083 repositories measured at the snapshot (percent, 95\% bootstrap interval)}
+\caption{Sample estimates for the frame ($n = 2{,}083$ repositories read, 2,001 with a file present throughout). Percent with 95\% interval, unless a count per 100 repositories. Names: skill folder names. Tree / dataset: ratio of total names. Differences: tree minus dataset, before rounding.}
 \label{tab:estimates}
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-\textit{RQ1: files present throughout} & \multicolumn{2}{r}{P2 (projects)} & P1 (all) \\
+\textit{RQ1: coverage} & \multicolumn{3}{r@{}}{Estimate} \\
 \midrule
-Files held by the dataset & \multicolumn{2}{r}{54.3 (51.3--57.5)} & 62.6 (54.0--67.7) \\
-Repositories complete & \multicolumn{2}{r}{50.1 (47.5--52.8)} & 46.3 (43.8--48.8) \\
-Missing files that are identical copies & \multicolumn{2}{r}{6.9 (5.1--9.1)} & 10.1 (4.0--20.2) \\
+\multicolumn{2}{@{}l}{Repositories lacking a file (incomplete)} & \multicolumn{2}{r@{}}{53.7 {\scriptsize(51.2--56.2)}} \\
+\multicolumn{2}{@{}l}{\quad with two or more files in the tree} & \multicolumn{2}{r@{}}{73.3 {\scriptsize(71.0--75.6)}} \\
+\multicolumn{2}{@{}l}{Files held by the dataset} & \multicolumn{2}{r@{}}{62.6 {\scriptsize(54.0--67.7)}} \\
 \midrule
-\textit{RQ2: P2 projects ($n = 1{,}880$)} & Tree & Dataset & Difference \\
+\textit{By names in dataset} & Repos. & Incomplete & Tree / dataset \\
 \midrule
-Two or more agent directories & 14.2 & 9.2 & $+$5.1 (3.8--6.4) \\
-A mirrored name & 10.6 & 6.8 & $+$3.8 (2.8--4.9) \\
-\quad of those, a diverged name & 37.5 & 31.9 & $+$5.6 (0.5--11.3) \\
-Mirrored names that diverged & 23.3 & 24.5 & $-$1.2 ($-$5.8--3.3) \\
+1 & 40.2 & 30.7 {\scriptsize(26.3--35.3)} & 2.02 {\scriptsize(1.70--2.41)} \\
+2 to 5 & 36.0 & 58.5 {\scriptsize(54.8--62.3)} & 1.75 {\scriptsize(1.61--1.90)} \\
+6 to 20 & 19.1 & 81.6 {\scriptsize(77.6--85.4)} & 1.51 {\scriptsize(1.40--1.63)} \\
+21 or more & 4.8 & 95.5 {\scriptsize(90.5--99.0)} & 1.38 {\scriptsize(1.17--1.66)} \\
 \midrule
-\textit{A mirrored name in one product's list} & \multicolumn{2}{r}{Tree} & Diverged \\
+\textit{RQ2: mirrored names} & Tree & Dataset & Difference \\
 \midrule
-Cursor & \multicolumn{2}{r}{7.4 (6.5--8.5)} & 31.1 (25.0--38.4) \\
-Copilot / VS Code & \multicolumn{2}{r}{6.2 (5.4--7.1)} & 25.8 (19.9--32.9) \\
-OpenCode & \multicolumn{2}{r}{6.1 (5.2--7.0)} & 29.1 (22.8--36.3) \\
+Mirrored names per 100 & 82.7 & 33.5 & $+$49.3 {\scriptsize(35.2--65.1)} \\
+\quad diverged, per 100 & 14.6 & 7.3 & $+$7.3 {\scriptsize(5.1--10.2)} \\
+Repos. mirroring a name & 10.3 & 7.7 & $+$2.6 {\scriptsize(1.7--3.5)} \\
+\quad in Cursor's dirs. & 6.9 & 4.8 & $+$2.1 {\scriptsize(1.3--2.9)} \\
+\quad in Copilot's dirs. & 5.7 & 4.0 & $+$1.7 {\scriptsize(1.0--2.5)} \\
+\quad in OpenCode's dirs. & 5.6 & 3.9 & $+$1.7 {\scriptsize(1.0--2.5)} \\
+Mirrored names, \% diverged & 17.7 & 21.8 & $-$4.1 {\scriptsize($-$9.7--1.2)} \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\subsection{RQ2: What the loss does to an estimate}
+\subsection{RQ2: What the loss does to counts}
 \label{sec:rq2}
 
-Measured from the trees, 10.6\% of project repositories keep the same skill name in two or more agent directories
-(Table~\ref{tab:estimates}). Measured from the dataset, 6.8\% do, a third fewer. The share of mirrored names that
-have diverged is similar from both sources (23.3\% from the trees against 24.5\% from the dataset; difference $-1.2$
-points, $-5.8$ to 3.3), although the interval does not exclude a difference of several points. Per repository, the
-share with a diverged name is higher from the trees ($+5.6$ points, 0.5 to 11.3), as expected when the trees show
-more mirrored names per repository. With near-forks and templates reduced to one repository each, the pattern is the
-same (mirroring 9.6\% from the trees against 6.6\%; divergence 27.2\% against 27.3\%).
+Counts made per repository from the dataset fall short of the repositories' own trees. In the census a repository has 9.5 skill names on average in its tree and 6.2 in the dataset, and 36.1\% of repositories have six or more names in the tree against 23.6\% in the dataset. A user sees only the dataset's count, so Table~\ref{tab:estimates} gives the error by
+that count: where the dataset shows one skill name, the trees hold twice as many names in total, and where it shows six to 20, 1.5 times. These are sample estimates for totals, not corrections for a single repository.
 
-Mirroring also occurs inside one product. Cursor, Copilot and OpenCode each read several directories, and in 6.1 to
-7.4\% of project repositories one of them finds the same name in two of them. In about three in ten of those, the
-copies differ (Table~\ref{tab:estimates}, bottom), and a precedence rule decides which one the agent reads.
+\subsection{RQ2: A worked example, mirrored skills}
+\label{sec:mirror}
 
-Formatting explains little of the divergence. Of diverged names, 3.5\% differ only in line endings or whitespace
-(95\% CI 1.1 to 6.8), 8.2\% only in front matter (3.3 to 14.3), which is what agents select on, and 88.2\% in the
-body (82.0 to 93.9). Estimated directly, 20.4\% of mirrored names (16.6 to 24.6) have copies whose bodies differ;
-eight diverged names had a copy we could not fetch and are unclassified. Of the 60 labeled body
-differences, 56.9\% are substantive (39.2 to 74.2), 40.6\% adapted and 2.6\% cosmetic (Cohen's $\kappa = 0.87$, 0.74
-to 0.97), so 11.7\% of mirrored names (7.7 to 16.4) give two agents instructions that differ in substance.
+To show what this does to a study, we ran one from both sources. It asks how often a project keeps the same skill in two or more agent directories, and whether the copies stay the same. A study needs both copies to see that a skill is mirrored, so one missing file removes the pair.
+
+In the census the dataset shows 51.9 mirrored names per 100 repositories and the trees 109.9, or 47\% as many (sample: 40\%, 33 to 50). Also in the census, it counts 56\% as many diverged names (sample: 50\%, 38 to 61) and shows 74\% as many repositories with a mirrored name. Table~\ref{tab:estimates} gives the sample's estimates. Its counts are lower because it is a low draw of a concentrated count. The 1,000 repositories with the most hold 49\% of the census's mirrored names, and 2,000 redraws of our design from the census give 83 to 164 per 100 in the trees (95\% range). The census read of 1,957 sampled repositories gives 83.3 (Table~\ref{tab:estimates}: 82.7), and their diverged and dataset-side counts fall below the redraws' ranges. The sample's ratios hold, but the census difference in diverged names (11.7) lies above the sample's interval. A study of a single product fares no better: within the directories that Cursor, Copilot or OpenCode reads, the dataset shows about 70\% as many sampled repositories that mirror a name (Table~\ref{tab:estimates}). A share computed within the dataset fares better but is not unbiased: the share of mirrored names that have diverged is 29.3\% from the dataset and 24.5\% from the trees in the census.
+
+Over all diverged names in the sample's trees, 2.6\% differ only in whitespace, 14.2\% only in front matter (4.6 to 26.3) and 83.2\%
+in the body (71.2 to 93.0). Of the 90 labeled body differences, 58.4\% are substantive (42.4 to
+74.7), 38.9\% adapted and 2.8\% cosmetic (Cohen's $\kappa = 0.89$~\cite{cohen1960coefficient}, 0.78 to 0.98).

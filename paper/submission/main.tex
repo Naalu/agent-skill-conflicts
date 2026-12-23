@@ -10,9 +10,6 @@
 \usepackage{xurl} % ADDED: lets URLs in the references wrap, so lines are not stretched
 
 
-\newif\ifcomments
-\commentstrue
-\newcommand{\igor}[1]{\ifcomments{\color{blue}\textbf{[Igor:} #1\textbf{]}}\fi}
 
 
 \usepackage{booktabs}
@@ -23,14 +20,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{soul}
 
-\newcommand{\todo}[1]{\textbf{\textcolor{red}{\hl{#1}}}}
 
 
-\newif\ifanonymous
-\anonymoustrue
-\newcommand{\anonymousurl}{https://anonymous.4open.science/r/what-gitskills-misses} % the ID chosen when the mirror is created
-\newcommand{\replicationurl}{\ifanonymous\url{\anonymousurl}\else\url{https://github.com/Naalu/agent-skill-conflicts}\fi}
-\newcommand{\releasetag}{v2.0}
+\newcommand{\archiveurl}{\url{https://doi.org/10.5281/zenodo.25553675}}
 
 
 
@@ -38,31 +30,33 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
     
+\definecolor{figcensus}{HTML}{8C8C8C}
+\definecolor{figother}{HTML}{9ECAE1}
+\definecolor{figcopied}{HTML}{B35806}
 \begin{document}
 
 \renewcommand{\citepunct}{,\penalty\citepunctpenalty\ }
 
 \bstctlcite{IEEEexample:BSTcontrol} % ADDED: print repeated author names instead of a dash
 
-\title{What GitSkills Misses: Nearly Half the Skill Files in the Project Repositories It Covers}
+\title{What GitSkills Misses: Root Skill Files Missing from Half of the Repositories Where It Holds One}
 
 \author{\IEEEauthorblockN{Anonymous Author(s)}}
 
 \maketitle
 
 \begin{abstract}
-GitSkills is a dataset of 3.8 million agent skill files mined from GitHub with code search. We checked how much of
-each repository it holds. For a stratified sample of 2,300 repositories that the dataset lists, we read the file
-list (git tree) at the time the dataset was mined; 2,083 were still available. In project repositories, which use
-skills rather than publish them, the dataset holds 54.3\% of the skill files under root agent directories that were
-present throughout its mining window (95\% CI 51.3 to 57.5), and half of these repositories are incomplete. The
-1,000-result cap of code search binds at crowded file sizes, but only 2\% of the missing files sit at such sizes.
-Files whose content the dataset also holds from another repository are missing more often: 64.5\%, against
-23.6\% for the rest. We show what the loss does to one estimate. The dataset undercounts repositories
-that keep the same skill for several agents by about a third (6.8\% against 10.6\%), while the share of such skills
-whose copies have diverged is similar from both sources (24.5\% against 23.3\%). By hand labels, 57\% of the body differences
-(39 to 74) change what an agent would do. We release a script that rebuilds the missing rows from git trees at about 3.4 API
-calls per repository.
+GitSkills, a dataset of the MSR 2027 Mining Challenge, holds 3.8 million agent skill files mined from GitHub with
+code search and is offered for research on the reuse, maintenance and security of skills. Such research counts
+skill files inside repositories, so we measure how complete the dataset is inside the repositories it lists. For the 120,926 non-fork repositories in which it holds a valid skill file under a root
+agent directory such as \texttt{.claude}, we compared the dataset with each repository's file list (git tree) at
+the time of mining, in a stratified random sample of 2,300 and then in every repository still available. In 52\%
+of the 103,071 repositories we could measure, GitSkills lacks at least one root skill file that was present
+throughout the mining window, and it holds 61\% of their 1.2 million such files.
+The loss grows with reuse. For a file content that only one repository carries, the dataset shows it there 85\% of the time. For content that 100 or more repositories carry, it shows 14\% of them. A December 2026 replay on
+250 files points to code search. Where a query by exact file size, the dataset's kind of query, reported under
+1,000 results, it returned 95\% of the held files and 40\% of the missing ones. Counted from the dataset, the
+skill names that projects keep in two or more agent directories are 47\% as many as in the trees. We release rebuilt rows, with the missing files, for the 108,619 of the 120,926 repositories still available, and the script that makes them.
 \end{abstract}
 
 \begin{IEEEkeywords}
