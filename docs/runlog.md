@@ -2213,7 +2213,7 @@ Fifth round of cold reads, and two overnight runs (2026-12-22, night): designs f
   now reads "rebuilt rows". Not settled: whether the repository removed in v1.1 is in the census.
   Still to do before submission: Zenodo record must show no author (sandbox test), deposit and publish, pull
   request for all uncommitted work, tag, HotCRP title, abstract and PDF.
-- Paper revised after an outside reader's comments (2026-12-23, 16:30 MST; 45 marginal comments, treated as the
+- Paper revised after an outside reader's comments (2026-12-23; 45 marginal comments, treated as the
   priority). His main point: the paper did not say why the loss matters. Changes: the introduction now opens
   with what the dataset is for (its authors offer it for research on reuse, maintenance and security; it is a
   dataset of the MSR 2027 Mining Challenge, whose call is now cited) and states the findings in those terms;
@@ -2228,8 +2228,156 @@ Fifth round of cold reads, and two overnight runs (2026-12-22, night): designs f
   benchmark (37%), the sample row for six or more names, and the row counts of the repair check (30,033 and
   21,675). No number changed. New figures in the text, all from this log: 161,274 repositories outside the
   frame; "at most 34%" of rows in the frame (100 minus the 66% held by repositories with no root skill file).
-  The AI-use statement now says all sections. Not changed, with reasons: the heading "Acknowledgment" (IEEE
+  The acknowledgment's statement now covers all sections. Not changed, with reasons: the heading "Acknowledgment" (IEEE
   asks for the AI disclosure there); the term "present throughout" (it is used through the results).
 - Coder files checked before release (2026-12-23): the eight label files hold only an id, a label and free-text
   notes; no personal name, repository name, URL or path in any. One file is in Windows-1252 encoding (curly
   quotes and ellipses in notes) and is left as its coder saved it.
+- Copies across repositories, design (2026-12-23; written before computing; src/census_report.py
+  copies, from results/rebuilt_rows.csv.gz alone). Readers of the revised draft note that the paper argues from
+  reuse across repositories but measures it only through "widely copied" as judged from the dataset (10 or more
+  other repositories in the dataset), in the sample. The census trees allow a measure that does not depend on
+  the dataset: for each content (blob SHA) of a root skill file present throughout, the number of census
+  repositories that carry it. A repository carries a content if it has at least one such file with that SHA;
+  the dataset shows the pair if it holds at least one of those files. Reported: the share of (repository,
+  content) pairs the dataset shows, by the number of census repositories carrying the content (1, 2 to 9, 10 to
+  99, 100 or more), with the number of contents and pairs in each band; and, for the 100 contents carried by the
+  most repositories, the pooled share of carrying repositories the dataset shows and the median over the 100.
+  No intervals (census). Fixed in advance: whatever the direction, the banded shares go into the discussion in
+  place of the sample's 58.7% clause.
+- Copies across repositories, result (2026-12-23, after the design entry above; census, from results/rebuilt_rows.csv.gz).
+  501,640 contents and 1,016,815 (repository, content) pairs; the dataset shows 63.5% of the pairs. By the
+  number of census repositories carrying the content: 1 repository, 427,516 contents and pairs (42.0% of pairs),
+  84.6% shown; 2 to 9, 61,103 contents, 193,965 pairs (19.1%), 78.8% shown; 10 to 99, 12,452 contents, 276,141
+  pairs (27.2%), 41.6% shown; 100 or more, 569 contents, 119,193 pairs (11.7%), 13.7% shown. The 100 most
+  carried contents are in 271 to 2,869 repositories each; the dataset shows 9.5% of the carrying repositories
+  pooled (median over the 100: 9.7%). So the loss grows with reuse, measured from the trees alone: for content
+  in 100 or more repositories the dataset shows about one carrying repository in seven. This replaces, in the
+  paper, the sample's 58.7% / 23.4% split and the 63% share, which depended on "widely copied" as judged from
+  the dataset; Fig. 1a now shows the four census bands.
+- Replay, independent units (2026-12-23): the 188 files at sizes under 1,000 results come from 181 distinct
+  sizes (queries), 182 distinct contents and 96 repositories (missing: 106 files, 102 sizes, 102 contents, 60
+  repositories; held: 82 files, 80 sizes, 81 contents, 52 repositories).
+- For the record: the challenge call (2027.msrconf.org/track/msr-2027-mining-challenge, read 2026-12-23) says
+  the challenge features two datasets, GitSkills and SpecMine, and that skills have no central registry or
+  package manager and spread by direct copying between repositories. The rebuilt rows count 1,736,541 files at
+  the snapshot commit: 1,200,080 root skill files present throughout, 433,622 other SKILL.md files present
+  throughout, and 102,839 files not present throughout (by subtraction). Among the paired figures in the paper,
+  every census value lies inside the sample's interval except the difference in diverged names per 100
+  repositories (census 26.9 minus 15.2 = 11.7; sample 7.3, 5.1 to 10.2); the ratios agree (0.56 inside 0.38 to
+  0.61). Shares of repositories agree closely (mirroring: 11.4% and 8.4% census, 10.3% and 7.7% sample) while
+  counts of names per 100 repositories are higher in the census (109.9 and 51.9 against 82.7 and 33.5).
+- Ninth close reading (2026-12-23), on the draft revised for the outside reader: number
+  check of about 310 values, no mismatch, nothing stale; six readers, scores 4, 4, 4, 4, 4, 4; one "yes,
+  borderline", five conditional. Conditions: say which figures are census; word "47%" as a ratio of counts,
+  not as recall; state that the replay covered 250 files and did not rerun the mining; measure reuse across
+  repositories directly (done above); explain the totals in the package.
+- Final text (2026-12-23, 15:56 MST). Changes to the paper after the ninth close reading. The abstract,
+  introduction, results and conclusion give the census shares by the number of repositories carrying a content
+  (85% and 14%, rounded from 84.6% and 13.7%); Fig. 1a shows the four census bands and Fig. 1b the replay.
+  "47% as many" replaces "finds 47%". The abstract says the replay "points to" code search, and the limitations
+  say that it covered 250 files (188 at sizes under the cap) and did not rerun the mining. The results say that
+  the census figures of sections IV-A and IV-B lie inside the sample's intervals. Cut for space: the sentence
+  citing Gao et al. (the reference leaves the list; 22 references remain, cited in order), the 1,736,541 total,
+  the sample's 58.7% / 23.4% split and 63% share (replaced by the census bands), and "Five disagreements were
+  settled together". Correction to the list of cuts above: the total_count detail (52 of 64) stays in the paper.
+- Tenth close reading (2026-12-23), on the final text. Number check: 342 values (239 distinct) and the 16
+  coordinates of Fig. 1, no mismatch, none in the body without support. Errors-only reader: no numerical error,
+  score 4, conditional on the archive being public and anonymous at review; its wording points were applied.
+  Section II no longer uses "census" before its definition ("the 103,071 repositories we later measured"). The
+  per-product count is described as what Table I reports: repositories that mirror a name, for three products.
+  "Without a commit before the snapshot" now reads "before the end of the window". The first-parent figure
+  (1.35%) is marked as the sample's. "About 70%" points to Table I. The abstract's release sentence names the
+  120,926 repositories. The conclusion no longer says "with no flag": total_count exceeded the results returned
+  for 12 of the 64 missing files left out, and only incomplete_results was never set. The reason offered for
+  the sample's lower counts of names ("a few very large repositories dominate them") had no support in this log
+  and is removed; the text now says that the sample's ratios agree with the census (see the census means entry).
+  Layout: 5 pages, body and acknowledgment end on page 4.
+- Eleventh close reading (2026-12-23), five readers on the final text (methods, domain, consistency, award,
+  first-time): scores 4, 4, 4, 4, 4; one "shortlist, narrowly", four conditional. All five note the same two
+  points. (1) The abstract's release sentence said "each of the 120,926 repositories still available"; the rows
+  cover the 108,619 available ones (an error introduced in the final text). (2) Table I's counts of names per
+  100 repositories (trees: 82.7 mirrored, 14.6 diverged) are lower than the census's (109.9, 26.9) with no
+  reason given, and the census difference in diverged names (11.7) lies above the sample's interval (5.1 to
+  10.2). Other points: the replay isolates search across repositories, not size-partitioning as such; "skills
+  kept for several agents" should say skill names in two or more agent directories; Fig. 1a gives no group
+  sizes; the conclusion says "the repositories it lists" for the frame.
+- Sample and census counts of names, reconciliation, design (16:07 MST, 2026-12-23; written before computing;
+  src/census_report.py reconcile). From the census reads (data/private/census/trees_v2.jsonl), the dataset rows
+  (data/interim/slim), the frame (data/interim/working_set.parquet, strata as in src/rq1_tree_sample.py) and the
+  sample's per-repository table (data/private/rq1/per_repo.csv), with the rules of `names`. (a) Same
+  repositories, two reads: for the sampled repositories with a root skill file present throughout in both
+  reads, the share whose mirrored and diverged counts (tree side, dataset side) are equal between the REST read
+  and the census read, and the weighted estimates per 100 repositories from each read with the sample's
+  weights. (b) Concentration: the share of the census's tree-side mirrored names, and of its diverged names,
+  held by the 10, 100 and 1,000 repositories with the most, and the largest count. (c) Sampling distribution:
+  2,000 stratified samples drawn without replacement from the frame with the sample's allocation (300, 400,
+  800, 800), seed 20261223, each measured from the census reads and weighted as the sample was (stratum size
+  over repositories available in the draw; ratios over repositories with a file present throughout); for
+  mirrored and diverged names per 100 (tree, dataset), their differences and ratios: the 2.5th and 97.5th
+  percentiles over the 2,000 samples, and the percentile at which the real sample's estimate falls. Fixed in
+  advance: if (a) shows the two reads agree and (c) puts the sample's estimates inside the range, the paper
+  says the gap is the sampling variation of a count that a few repositories dominate, with the figure from
+  (b); if (a) shows the reads differ, the paper reports that instead. In either case the paper states that the
+  census difference in diverged names lies above the sample's interval. No change to any estimate in Table I.
+- Sample and census counts of names, reconciliation, result (16:09 MST, 2026-12-23; src/census_report.py
+  reconcile; a first run stopped at step (c) on a missing parquet reader and was rerun with the frame read
+  through DuckDB, steps (a) and (b) unchanged). Departure from the design, found on reading (a): the tree
+  columns of per_repo.csv count every root skill file at the snapshot, not only files present throughout, so
+  they are not the quantities of Table I (S17, src/spread_checks.py example). The like-for-like comparison is
+  therefore the census read of the sampled repositories against Table I, and the percentile in (c) is that of
+  the census read of the real sample, which is measured as the redraws are.
+  (a) Of the 2,001 sampled repositories with a file present throughout in the REST read, 1,957 also have one in
+  the census read. Dataset-side counts are equal in 100.0% of them (mirrored and diverged). Tree-side counts
+  from per_repo.csv (all snapshot files) are equal in 98.3% (mirrored) and 99.2% (diverged). Weighted per 100
+  repositories from the census read of these 1,957, files present throughout: tree mirrored 83.3, tree
+  diverged 14.9, dataset mirrored 31.2, dataset diverged 7.4. Table I (2,001 repositories): 82.7, 14.6, 33.5,
+  7.3. The two reads agree on the same repositories.
+  (b) In the census (103,071 repositories), 11,700 repositories have a mirrored name in their tree and 4,697 a
+  diverged one. Mirrored names: 113,310 in all (109.9 per 100); the largest repository has 1,442; the 10, 100
+  and 1,000 repositories with the most hold 4.5%, 14.5% and 49.4%. Diverged names: 27,765 (26.9 per 100);
+  largest 319; 5.5%, 24.1% and 71.2%.
+  (c) Strata of the frame (frame; available; with a file throughout): one directory and one name 46,715;
+  42,279; 39,538. One directory, two or more names 48,746; 43,727; 41,849. Two or more directories 9,721;
+  8,648; 8,278. Collection 15,744; 13,967; 13,408. Frame value weighted by stratum for the unavailable: tree
+  mirrored 111.0, tree diverged 27.2, dataset mirrored 52.5, dataset diverged 15.4. Over 2,000 redraws of the
+  design (2.5th percentile; median; 97.5th; then the real sample's census-read estimate and its percentile):
+  tree mirrored 82.9; 108.4; 163.6; sample 83.3 at 2.8. Dataset mirrored 36.5; 50.8; 83.5; sample 31.2 at
+  0.2. Mirrored, tree minus dataset 42.2; 57.2; 82.1; sample 52.1 at 28.8. Mirrored, dataset over tree 0.37;
+  0.47; 0.59; sample 0.38 at 2.9. Tree diverged 17.4; 26.5; 40.5; sample 14.9 at 0.3. Dataset diverged 9.1;
+  14.7; 26.3; sample 7.4 at 0.2. Diverged, tree minus dataset 6.7; 11.4; 18.6; sample 7.6 at 7.2. Diverged,
+  dataset over tree 0.42; 0.56; 0.71; sample 0.49 at 16.1.
+  Reading. The reads agree, so the gap between Table I and the census is in which repositories were drawn. The
+  counts are concentrated (1% of repositories hold half of the mirrored names), the design's sampling range for
+  the levels is wide (83 to 164 for tree-side mirrored names), and the real sample is a low draw: at the edge
+  of that range for tree-side mirrored names and below it for dataset-side mirrored names and for diverged
+  names (percentiles 0.2 to 2.8). Its differences and ratios fall inside their ranges (percentiles 2.9 to
+  28.8). This does not fit either branch fixed in advance cleanly: the paper says that the sample is a low
+  draw of a concentrated count, gives the range and the concentration, and states that the census difference
+  in diverged names (11.7) lies above the sample's interval (5.1 to 10.2), whose bootstrap is too narrow for
+  such a count. The census figures remain the paper's headline for RQ2; Table I is unchanged.
+- Text as submitted (16:19 MST, 2026-12-23), after the eleventh close reading and a last errors-only read and
+  number check (about 357 values and the 16 figure coordinates; no value differs from this log). Changes:
+  the abstract's release sentence names the 108,619 of the 120,926 repositories still available; the RQ2
+  quantity reads "skill names in two or more agent directories" in the abstract, introduction, results and
+  conclusion (section IV-E is titled "A worked example, mirrored skills"); section IV-E gives the
+  reconciliation above (the 1,000 repositories with the most hold 49% of the census's mirrored names; 2,000
+  redraws give 83 to 164 per 100 in the trees; the census read of 1,957 sampled repositories gives 83.3 against
+  Table I's 82.7, and their diverged and dataset-side counts fall below the redraws' ranges; the census
+  difference in diverged names, 11.7, lies above the sample's interval); "finds 74%" and "finds about 70%"
+  now read "shows 74% as many" and "about 70% as many", since both are ratios of shares, not recall; Fig. 1's
+  caption gives the shares of pairs in the four groups (42%, 19%, 27%, 12%) and the under-1,000-results
+  condition; the conclusion names the frame and says "code search across repositories" where it said
+  "size-partitioned code search", since the replay contrasts a search inside one repository with a search
+  across repositories; "which we did not examine" reads "which we could not observe" (the run records in the
+  dataset were analysed on 2026-12-22, the collection run itself was not); the repair sentence says
+  the 99.3% and 97.9% are from rows rebuilt from the sample's REST trees (src/repair.py), not from the census
+  script that made the released rows. One reference added, cited in section II for exact file copies being
+  common across non-fork GitHub projects: Lopes et al., DejaVu, Proc. ACM Program. Lang. 1 (OOPSLA), 2017,
+  doi 10.1145/3133908 (Crossref record and abstract read 2026-12-23; no correction or retraction notice);
+  23 references, cited in order. Cut for space: "A diverged name is thus rarely a formatting accident", the
+  opening line of section IV-C, the sentence on GitHub's web interface at the end of IV-C (its content is in
+  section II), and several clauses. Layout: 5 pages, body and acknowledgment end on page 4.
+- Correction (2026-12-23): the share of occurrences that are valid skills is 3,385,119 / 3,797,117 = 89.15%,
+  which rounds to 89.1%; Run 1 of 2026-10-06 printed 89.2% and the paper carried it. The paper now says 89.1%.
+  No other figure depends on it.
