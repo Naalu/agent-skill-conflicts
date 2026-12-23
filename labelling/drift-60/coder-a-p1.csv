@@ -1,0 +1,31 @@
+sid,label,notes
+101,adapted,
+102,substantive,stub vs full; diff cut
+103,substantive,
+104,substantive,
+105,adapted,
+106,substantive,
+107,substantive,long diff skimmed
+108,substantive,long diff skimmed; near rewrite
+109,substantive,
+110,adapted,
+111,adapted,"torn: substantive; front matter absent in one copy, path not the agent dir"
+112,substantive,
+113,substantive,
+114,adapted,"torn: substantive; agent name passed as command argument"
+115,substantive,"torn: adapted; model names per agent, 3 tiers become 2; long diff skimmed"
+116,adapted,
+117,adapted,
+118,substantive,
+119,cosmetic,"torn: substantive; front matter name differs, description reworded"
+120,substantive,
+121,substantive,
+122,adapted,
+123,substantive,
+124,substantive,allowed-tools removed
+125,substantive,front matter permissions removed
+126,adapted,"torn: substantive; remark on nested subagent launch differs"
+127,substantive,dev vs main branch
+128,substantive,
+129,adapted,
+130,adapted,

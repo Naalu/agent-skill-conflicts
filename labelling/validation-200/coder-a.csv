@@ -1,0 +1,201 @@
+sid,label,notes
+1,project,
+2,project,
+3,project,
+4,collection,
+5,project,README only a title; judged from description and tree
+6,collection,
+7,collection,
+8,project,
+9,project,
+10,project,no README; judged from tree
+11,project,"language: Dutch description not translated"
+12,project,
+13,project,
+14,project,
+15,project,
+16,project,
+17,project,"tie-breaker: own setup, no install for others; alt collection"
+18,project,no README; judged from description
+19,collection,
+20,other,no purpose stated
+21,project,
+22,project,
+23,project,
+24,project,deleted; judged from description
+25,project,deleted; judged from description
+26,project,
+27,project,
+28,project,
+29,collection,
+30,collection,
+31,project,
+32,project,
+33,other,no purpose stated
+34,project,no README; judged from tree
+35,other,no purpose stated
+36,project,
+37,project,no README; judged from description
+38,project,"tie-breaker: README is a title only; alt collection"
+39,project,
+40,project,
+41,project,no README; judged from description
+42,project,
+43,project,
+44,project,deleted; judged from description
+45,project,
+46,project,
+47,project,
+48,project,
+49,project,
+50,project,
+51,project,
+52,project,
+53,project,
+54,project,
+55,project,
+56,project,"no README; description only, tree is agent files; alt other"
+57,project,
+58,project,no README; judged from description and tree
+59,project,"tie-breaker: README describes vendored agent kit, code is the app; alt collection"
+60,project,
+61,project,"tie-breaker: clone and run agent here per table; alt collection"
+62,project,
+63,project,
+64,project,
+65,collection,
+66,project,
+67,project,
+68,project,
+69,project,
+70,project,deleted; judged from description
+71,collection,
+72,project,
+73,other,deleted; no purpose stated
+74,collection,
+75,project,
+76,project,
+77,project,
+78,collection,
+79,project,
+80,other,deleted; no purpose stated
+81,project,
+82,project,deleted; judged from description
+83,collection,"tie-breaker: no README, description says skill factory; alt project"
+84,project,
+85,project,
+86,collection,
+87,collection,"installer that copies skills into other repos, per table; alt project"
+88,collection,
+89,project,
+90,other,deleted; no purpose stated
+91,project,
+92,project,
+93,project,
+94,project,README is deploy notes only; judged from tree
+95,other,deleted; no purpose stated
+96,collection,
+97,project,"README is Vite template boilerplate; judged from tree"
+98,project,"deleted; starter template per table"
+99,project,
+100,project,
+101,collection,
+102,project,starter template per table
+103,project,no README; judged from tree
+104,project,
+105,collection,installer that copies skills into other repos
+106,project,README is Laravel boilerplate; judged from tree
+107,project,
+108,project,no README; judged from tree
+109,project,README is Next.js boilerplate; judged from tree
+110,collection,
+111,project,
+112,project,
+113,project,
+114,project,"README about the plugin; large top-level skills/ not explained; alt collection"
+115,project,
+116,project,deleted; judged from description
+117,project,
+118,other,deleted; no purpose stated
+119,project,
+120,project,no README; judged from description
+121,project,
+122,project,"language: Bengali parts left untranslated in DeepL output"
+123,project,"tie-breaker: README title only, looks like agent prototype; alt collection"
+124,project,
+125,project,deleted; judged from description
+126,project,
+127,collection,
+128,project,
+129,collection,course teaching skills per table
+130,project,
+131,project,
+132,project,
+133,collection,
+134,project,
+135,project,
+136,project,no README; judged from description
+137,project,
+138,project,no README; judged from tree
+139,collection,
+140,project,
+141,project,deleted; judged from description
+142,project,"tool README; ships skills for the tool, step 4; alt collection"
+143,collection,course teaching skills per table
+144,project,README is a delivery note; judged from description and tree
+145,project,"tool README; skills in plugin dir for the tool, step 4; alt collection"
+146,project,starter template per table
+147,other,deleted; no purpose stated
+148,project,
+149,project,README garbled (encoding); judged from tree
+150,collection,"template whose content is agent config and skills, per installer row; alt project"
+151,project,
+152,project,
+153,project,workshop run in this repo per table
+154,project,"tie-breaker: example project's own setup, tree is agent files only; alt collection"
+155,project,README is Vue boilerplate; judged from tree
+156,project,agent run by opening this repo per table
+157,project,no README; judged from tree
+158,project,"no README; language: description not translated"
+159,project,"no README; language: description not translated; personal repo template"
+160,project,
+161,project,
+162,project,
+163,project,
+164,collection,"tie-breaker: CLI harness that installs skills into repos (installer row) vs tool README (step 4); alt project"
+165,project,
+166,project,
+167,project,
+168,project,no README; tree reads as personal nix config
+169,project,
+170,collection,
+171,other,deleted; no purpose stated
+172,project,
+173,project,deleted; judged from description
+174,collection,"tie-breaker: portable config bundle, tree is agent files only; alt project"
+175,collection,
+176,project,
+177,project,"tool README; ships plugin skills for the tool, step 4; alt collection"
+178,project,
+179,collection,starter kit to copy into new projects per table
+180,collection,
+181,collection,
+182,project,"deleted; paths read as one person's own automations; alt other"
+183,project,
+184,project,no README; judged from description
+185,collection,
+186,project,"tie-breaker: tool README (sync CLI, packages), bundles skills, step 4; alt collection"
+187,collection,"personal collection, but README tells readers how to copy skills"
+188,project,
+189,project,
+190,project,
+191,project,
+192,project,"no README; tree suggests docs/tutorial-writing workspace; alt other"
+193,project,
+194,project,
+195,project,
+196,project,
+197,project,
+198,collection,"team library, but README gives copy-into-your-repo instructions (step 2 over step 5)"
+199,other,deleted; no purpose stated
+200,project,README is Vite boilerplate; judged from tree

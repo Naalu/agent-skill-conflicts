@@ -62,3 +62,6 @@ __pycache__/
 # Spreadsheet lock files (Excel, LibreOffice)
 ~$*
 .~lock.*#
+
+# rebuilt rows for the frame: archived on Zenodo, too large for the repository
+results/rebuilt_rows.csv.gz

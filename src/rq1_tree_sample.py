@@ -10,6 +10,7 @@ files present throughout. This script only draws and fetches; the estimates come
     export GITHUB_TOKEN=$(gh auth token)
     uv run python src/rq1_tree_sample.py            # draw (if not drawn yet), then fetch
     uv run python src/rq1_tree_sample.py --draw-only
+    uv run python src/rq1_tree_sample.py --extension      # second sample of 25,000, fetched in drawn order; stop any time
 
 Cost: 2 REST calls per repository, 4 where the repository changed during the window; about 6,000 in all, so the run
 pauses once for the hourly limit of 5,000. Every response is cached in data/private/rq1/trees/, so the script can
@@ -32,6 +33,8 @@ WINDOW_START = "2026-07-09T17:26:00Z"
 SNAPSHOT_END = "2026-07-20T22:26:00Z"
 SEED = 20261008
 OUT = "data/private/rq1"
+SEED_X = 20261222           # extension sample (run log, 2026-12-22, night)
+OUT_X = "data/private/rq1x"
 # stratum -> repositories to draw. Strata are defined in stratum() below.
 ALLOCATION = {"p2_1dir_1name": 400, "p2_1dir_2plus": 800, "p2_2plus_dirs": 800, "not_p2": 300}
 
@@ -65,6 +68,23 @@ def draw(out: str = OUT) -> pd.DataFrame:
     s[cols].to_parquet(f"{out}/sample.parquet", index=False)
     s[cols].to_csv(f"{out}/sample.csv", index=False)
     print(f"{len(s):,} repositories written to {out}/sample.csv")
+    return s[cols]
+
+
+def draw_extension(n: int, out: str = OUT_X) -> pd.DataFrame:
+    """Second sample (run log, 2026-12-22, night): simple random sample of P1 minus the first sample, in drawn order."""
+    w = pd.read_parquet("data/interim/working_set.parquet")
+    w = w[w.p1].sort_values("repo").reset_index(drop=True)
+    w["stratum"] = stratum(w)
+    first = set(pd.read_parquet(f"{OUT}/sample.parquet").repo)
+    pool = w[~w.repo.isin(first)].reset_index(drop=True)
+    rng = np.random.default_rng(SEED_X)
+    s = pool.loc[rng.choice(len(pool), size=min(n, len(pool)), replace=False)].reset_index(drop=True)
+    s["order"], s["pool_n"] = np.arange(1, len(s) + 1), len(pool)
+    cols = ["order", "repo", "stratum", "pool_n", "p2", "p3", "n_dirs", "n_names", "n_skills", "over_fence", "bulk"]
+    os.makedirs(out, exist_ok=True)
+    s[cols].to_parquet(f"{out}/sample.parquet", index=False)
+    print(f"extension: {len(s):,} of {len(pool):,} repositories written to {out}/sample.parquet, in drawn order")
     return s[cols]
 
 
@@ -154,7 +174,20 @@ def fetch(sample: pd.DataFrame, token: str, out: str = OUT) -> None:
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--draw-only", action="store_true", help="draw the sample and stop")
+    ap.add_argument("--extension", type=int, nargs="?", const=25000, default=0, metavar="N",
+                    help="draw (if not drawn yet) and fetch the extension sample of N repositories, in drawn order")
     a = ap.parse_args()
+    if a.extension:
+        if os.path.exists(f"{OUT_X}/sample.parquet"):
+            sample = pd.read_parquet(f"{OUT_X}/sample.parquet")
+            print(f"using the extension sample already drawn: {len(sample):,} repositories")
+        else:
+            sample = draw_extension(a.extension)
+        if a.draw_only:
+            return
+        token = os.environ.get("GITHUB_TOKEN") or sys.exit("set GITHUB_TOKEN first: export GITHUB_TOKEN=$(gh auth token)")
+        fetch(sample, token, OUT_X)
+        return
     if os.path.exists(f"{OUT}/sample.parquet"):
         sample = pd.read_parquet(f"{OUT}/sample.parquet")
         print(f"using the sample already drawn: {len(sample):,} repositories")
