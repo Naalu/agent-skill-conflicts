@@ -1615,3 +1615,621 @@ Live probe: result (2026-12-22, 17:17 to 18:03 UTC; src/search_probe.py run and 
   without any error or flag: a range that is not split is cut at 1,000; the first total_count can sit under 1,000
   for a query that holds more; and a paged list repeats some files in place of others. These bear on the size
   and run pattern. It gives no mechanism for the repository pattern.
+
+Second round of cold reads (2026-12-22, evening): RQ2 moved to P1, and figures added for the paper
+- Five cold reads of the revised draft agreed on four points: the frame (P1) is 43% of the dataset's repositories
+  and the title, abstract and conclusion must say so; the repository-level figure should lead and both file-level
+  figures be given; RQ2 should be reported on P1, not on the subset that selects on the outcome; the statement
+  that every rule was logged in advance must except the cuts chosen afterwards. These figures were computed after
+  those reads, with the estimators already in src/rq1_estimate.py and src/review_additions.py (called with a mask
+  of all sampled repositories in place of the P2 mask); no rule or threshold is new.
+- RQ2 on P1, six symlink candidates removed (tree; dataset; tree minus dataset): two or more agent directories
+  15.4%; 10.5%; +4.9 (3.8 to 6.1). A mirrored name 11.2%; 7.7%; +3.5 (2.6 to 4.5). Of those, a diverged name 38.0%;
+  33.0%; +5.0 (0.4 to 10.2). Mirrored names that diverged 17.4%; 21.7%; -4.3 (-9.2 to +0.3). Undercount of mirroring,
+  without the symlink exclusion: 31.8% (25.4 to 38.0) on P1 and 36.3% (29.2 to 42.7) on P2.
+- A mirrored name in one product's list, P1, from trees: Cursor 7.9% (6.9 to 8.9), of which 32.7% diverged (26.2 to
+  39.6); Copilot / VS Code 6.4% (5.6 to 7.4), 27.1% (21.0 to 34.3); OpenCode 6.3% (5.5 to 7.3), 31.3% (24.9 to 38.9);
+  Gemini CLI 0.2%.
+- The automatic drift classes and the 60 labels stay on P2: both copies were downloaded only for diverged names of
+  P2 repositories, the population planned for that step. The paper says so.
+- P1 repositories lacking at least one root skill file present throughout: 53.7% (51.2 to 56.2). Mean coverage per
+  repository, P1: 76.4% (74.9 to 77.9). Coverage by stratum: one directory and one name 46.9% (39.5 to 55.0); one
+  directory, two or more names 58.9% (54.6 to 63.3); two or more directories 48.6% (43.4 to 53.9); the collection
+  stratum 66.7% (54.2 to 72.4).
+- Of the 39,614 sampled files with a recorded size, none is 384,000 bytes or larger (largest 239,121) and one is
+  empty, so the size limit of code search does not explain missing files in the sample.
+
+Third round of cold reads (2026-12-22, night): spread, validity and size tabulations, designed before they are run
+- Five cold reads of the evening draft all scored accept or weak accept. They asked for the spread behind the
+  headline, for evidence that the missing files are valid skills, and for the cap claim to rest on something
+  other than one threshold. The tabulations below are fixed here before any is computed. All use P1 (2,083
+  repositories), the weights and the 2,000 within-stratum bootstrap replicates of src/rq1_estimate.py, and files
+  present throughout. Script: src/spread_checks.py.
+- S1. By sampling stratum: share of repositories lacking at least one file (coverage by stratum is already above).
+- S2. Coverage per repository (files held / files present throughout): weighted quartiles, and the weighted share
+  of repositories in the bins 0 to under 25%, 25 to under 50%, 50 to under 75%, 75 to under 100%, and 100%.
+- S3. By the number of root skill files present throughout in the tree (1; 2 to 5; 6 to 20; 21 or more): share of
+  repositories lacking at least one file, coverage, and the share of P1 repositories and of files in each group.
+- S4. What a user would count per repository, tree against dataset (tree_files and ds_files, tree_names and
+  ds_names in per_repo.csv): weighted mean, weighted median, share with two or more, share with six or more; the
+  paired difference in the mean and in the shares with its interval.
+- S5. Validity. A content is a valid skill when the dataset holds its SHA with frontmatter_valid = 1 and a
+  non-empty name and description (the definition at the top of this log). For held and for missing files: the
+  share whose tree SHA the dataset holds anywhere (validity known), and of those the share valid. Then coverage
+  and the share of repositories lacking a file, (a) counting only files known to be valid, and (b) counting
+  those and every file of unknown validity. Also the weighted median size of held and missing files and the
+  share of each under 200 bytes.
+- S6. Share missing by how many files the dataset holds at the file's exact byte size (occurrences in
+  data/interim/size_profile.csv): 1 to 99, 100 to 299, 300 to 499, 500 to 699, 700 to 899, 900 or more. A cap at
+  1,000 results predicts a rise toward the top bins; no rise below 900 would leave the 900 threshold standing.
+- S7. Share missing by file size in bins of 1,000 bytes up to 10,000 and one bin above, for a figure. Placebo
+  for the cut at 5,168 bytes: the difference in share missing between the 1,000 bytes below and the 1,000 bytes
+  above a cut, at 5,168 and at 2,000, 3,000, 4,000, 6,000, 7,000, 8,000 and 9,000.
+- S8. Bounds for the 217 unavailable repositories: the share of repositories lacking a file if every unavailable
+  repository lacked one, and if none did, with weights of stratum size over repositories drawn.
+- Planned use: the paper is cut to one question (coverage) and one consequence (mirroring). The P2 column, the
+  per-product block and the 60-label drift analysis leave the paper and stay in the package.
+- S3 addition, logged after S3 was read and before it is run: the same four figures for repositories with two or
+  more root skill files present throughout (the union of three S3 groups), because a repository with one such
+  file is complete by the definition of P1.
+- Results (src/spread_checks.py; P1, weighted, 95% intervals).
+  S1. Repositories lacking a file, by stratum: collection stratum 74.4% (69.1 to 79.2); one directory and one
+  name 31.1% (26.7 to 35.8); one directory, two or more names 59.5% (56.1 to 63.1); two or more directories
+  72.0% (68.7 to 75.1).
+  S2. Coverage per repository: 10th percentile 29.3%, lower quartile 53.7%, median 88.9% (85.7 to 92.3), upper
+  quartile 100%. Share of repositories by coverage: under 25%, 7.8% (6.3 to 9.2); 25 to under 50%, 8.6% (7.2 to
+  9.9); 50 to under 75%, 20.7% (18.6 to 22.9); 75 to under 100%, 16.6% (15.2 to 18.2); complete, 46.3% (43.8 to
+  48.8).
+  S3. By root skill files present throughout (share of repositories; share of files; lacking a file; coverage):
+  1: 27.0%; 1.6%; 0.6% (0.0 to 1.7); 99.4%. 2 to 5: 34.6%; 6.5%; 55.0% (51.0 to 59.1); 73.2% (70.7 to 75.9).
+  6 to 20: 27.7%; 17.3%; 86.9% (84.0 to 89.7); 62.2% (59.2 to 65.1). 21 or more: 10.7%; 74.6%; 97.6% (95.4 to
+  99.4); 60.9% (46.5 to 67.8). Two or more: 73.0% (71.1 to 75.0); 98.4%; 73.3% (71.0 to 75.6); 62.0% (52.9 to
+  67.4). A repository with one file is complete by the definition of P1, so the 53.7% mixes a group that cannot
+  be incomplete with one where three in four are.
+  S4. Skill names per repository, tree; dataset; difference: mean 15.9; 10.1; 5.9 (3.9 to 8.8). Median 3; 2.
+  90th percentile 19; 11. Two or more names 71.2%; 59.8%; +11.4 (9.7 to 13.1). Six or more names 37.3%; 23.9%;
+  +13.5 (11.8 to 15.1). Root skill files: mean 17.5; 10.5; 7.0 (4.8 to 9.9); median 4; 2; six or more 39.2%;
+  25.2%; +14.0 (12.3 to 15.6).
+  S5. Of 39,614 files with a recorded size, 15,872 are missing and 23,742 held. The dataset holds the content of
+  82.6% of missing files (78.1 to 85.7) and 98.9% of held files; of those, 99.6% of missing (99.2 to 99.8) and
+  97.6% of held (95.3 to 98.7) are valid skills. Under 200 bytes: 0.6% of missing, 0.2% of held. Median size
+  4,438 bytes missing, 6,527 held. Coverage counting only files known valid 66.2% (56.9 to 71.4); counting valid
+  and unknown 62.0% (53.0 to 67.4). Repositories lacking a file known valid 29.8% (27.6 to 32.0); valid or
+  unknown 50.9% (48.5 to 53.2), against 51.1% for any file (these three over all repositories, not only those
+  with a file present throughout). So the missing files are valid skills as often as the held ones, and stubs
+  do not explain the loss or the size pattern.
+  S6. Share missing by dataset files at the same byte size (and share of all missing files): 1 to 99, 40.1%
+  (19.9%); 100 to 299, 31.7% (32.0%); 300 to 499, 34.8% (27.7%); 500 to 699, 46.9% (38.4 to 58.1) (10.0%); 700 to
+  899, 70.3% (66.0 to 73.3) (8.0%); 900 or more, 58.2% (52.8 to 66.2) (1.7%); none in the dataset, 98.8% (0.8%).
+  The rate rises from 500, so the 900 threshold understated the reach of the cap: the dataset's count at a size
+  is what survived, and a size holding 600 after losing four in ten had about 1,000. Sizes with 500 or more
+  hold 19.7% of missing files; 79.6% sit at sizes with 1 to 499, where about a third of files are still missing.
+  The earlier reading (cap about 2% of the loss) is withdrawn in favor of: the cap can account for part of the
+  loss at sizes holding 500 or more, about a fifth of missing files at most by this count.
+  S7. Share missing by 1,000-byte bin from 0: 46.5, 38.4, 46.0, 56.4, 47.1, 32.6, 28.2, 30.3, 31.6, 30.0%, and
+  29.1% from 10,000. Below 5,000 every bin is 38% or more; above, every bin is 33% or less. Step (1,000 bytes
+  below minus above): 5,168, +16.3 (10.4 to 20.2); placebo cuts 2,000 -7.6; 3,000 -10.4 (-20.6 to -3.3); 4,000
+  +9.3 (5.1 to 12.2); 6,000 +4.4 (1.0 to 8.2); 7,000 -2.0; 8,000 -1.3; 9,000 +1.6. The step at 5,168 is the
+  largest, but 4,000 also shows one, so the pattern is a drop near 5,000 bytes, not a clean break at one size.
+  S8. Of 2,300 drawn, 2,083 available. Share of drawn repositories lacking a file: 46.4% if no unavailable one
+  did, 56.3% if all did (51.5% among the available, with all of them in the denominator).
+
+Fourth round of cold reads (2026-12-22, night): index lag, designed before it is run
+- Five reads of the restructured draft (scores 4, 4, 4, 4, 3) all named one gap first: a file in a tree is not
+  necessarily in GitHub's search index, so the loss could be index lag that the dataset's authors disclose. The
+  earlier check of this (2026-12-17) was on P2 and at file level only.
+- S9, fixed here before it is run. P1, same weights and bootstrap. Group repositories by the age of the snapshot
+  commit at the start of the mining window (2026-07-09 17:26 UTC): inside the window; 0 to 30 days before; 31 to
+  90 days; 91 to 180 days; more than 180 days. For each group and for "more than 30 days" and "more than 90
+  days" combined: share of repositories lacking a file (among those with a file present throughout), coverage,
+  and the share of P1 repositories in the group. A repository's last commit bounds the age of every file in it
+  from below, so in a group settled for more than 90 days no file was newer than 90 days when the search began.
+  If the loss is index lag of new files, coverage should rise and the share lacking a file should fall with age.
+- S8 is recomputed with the headline's denominator (repositories with a file present throughout), treating every
+  unavailable repository as having such a file, because two reads could not reconcile 46% and 56% with 53.7%.
+- S9 result (src/spread_checks.py lag). Sampled repositories; share of P1; lacking a file; coverage; lacking a
+  file among those with two or more files.
+  Inside the window: 672; 30.9%; 55.3% (50.8 to 60.6); 67.1% (53.8 to 71.8); 71.8% (67.2 to 76.2).
+  0 to 30 days before: 462; 23.2%; 52.7% (47.4 to 57.8); 56.0% (50.4 to 62.2); 76.4% (71.4 to 80.9).
+  31 to 90 days: 567; 27.3%; 54.7% (49.6 to 59.6); 63.0% (53.0 to 71.5); 74.4% (69.9 to 78.8).
+  91 to 180 days: 359; 17.1%; 52.8% (46.7 to 59.0); 54.1% (40.8 to 67.2); 72.5% (66.4 to 78.1).
+  More than 180 days: 23; 1.6%; 34.5% (14.5 to 55.6); 75.0% (63.6 to 89.5); 47.5% (22.9 to 71.9).
+  More than 30 days: 949; 46.0%; 53.3% (49.6 to 56.9); 59.2% (49.5 to 67.9); 72.8% (69.3 to 76.3).
+  More than 90 days: 382; 18.7%; 51.3% (45.2 to 57.3); 54.8% (41.6 to 67.4); 70.4% (64.6 to 75.7).
+  Reading: no rise in coverage and no fall in the share lacking a file with age, up to 180 days; the group over
+  180 days has 23 repositories and a wide interval. In repositories whose last commit was more than 30 days
+  before the search began, where no file can be newer than 30 days, the loss is the same as overall. Index lag
+  of new files does not explain it. This does not rule out files that were never indexed for another reason.
+- S8 on the headline's denominator: 48.2% if no unavailable repository lacked a file, 58.5% if all did (the
+  earlier 46.4% and 56.3% divided by all repositories drawn, including those with no file present throughout).
+- The three sampled one-file repositories that lack their file hold other root files in the dataset (6, 1 and
+  452 rows) that were not present throughout, which is how a one-file repository can be incomplete.
+
+Extension sample (2026-12-22, night): design, fixed before any tree is fetched
+- Why. Five reads asked for the repair to be shown at scale and for rebuilt rows that others can use. All of P1
+  needs about 416,000 calls, more than three days; the paper is due on 2026-12-23 (AoE). A second, larger sample
+  fits in one night and also replicates the headline on repositories the first sample did not touch.
+- Draw. A simple random sample without replacement of 25,000 repositories from P1 minus the 2,300 of the first
+  sample, seed 20261222, kept in drawn order (src/rq1_tree_sample.py --extension). Trees are fetched in that
+  order, with the rule of the first sample (tree at the last default-branch commit before 2026-07-20 22:26 UTC,
+  and at the last commit before 2026-07-09 17:26 UTC where the first falls inside the window). Cache:
+  data/private/rq1x/.
+- Stopping. The fetch runs overnight and is stopped on the morning of 2026-12-23 without looking at any
+  estimate. Failed requests are retried once by running the command again. The analysis set is the repositories
+  up to the last one cached in drawn order; any that still failed are counted and reported. A prefix of a
+  random order is itself a simple random sample, so every repository has the same weight.
+- Estimates, same definitions as the first sample, 2,000 bootstrap replicates over repositories: share of
+  repositories lacking a root skill file present throughout (among those with such a file); coverage; coverage
+  without the five repositories with the most files; the same two by number of files in the tree (1, 2 to 5, 6
+  to 20, 21 or more) and for two or more; mean and share with six or more skill names, tree against dataset;
+  share with a mirrored name, tree against dataset; share unavailable. The first sample stays the primary
+  estimate; the extension is reported beside it as a replication, not pooled.
+- Rebuilt rows. For every available repository of both samples: one row per SKILL.md path in the snapshot tree
+  (SHA-256 of the lower-cased repository name, path, blob SHA, whether GitSkills holds the path, whether the path
+  was present throughout). Repositories are identified by hash, so a holder of GitSkills can join the rows and
+  the file itself lists no repository name. No blob is downloaded.
+
+Fourth round of cold reads, continued (2026-12-22, night): S10 to S13, fixed before they are run
+- All on P1, files present throughout, same weights and bootstrap (src/spread_checks.py more).
+- S10. Joint table of the three file-level patterns, each as two classes with the cuts already used: small
+  (under 5,168 bytes), crowded (the dataset holds 500 or more files at the file's byte size), widely copied (the
+  dataset holds the content from 10 or more other repositories). For each of the eight cells: files, share of all
+  missing files, share missing. For each factor: the difference in share missing, standardized over the four
+  cells of the other two factors with weights proportional to the files in each cell, with its interval. This
+  replaces the three separate cuts and tests whether one factor carries the others.
+- S11. A table keyed on what a user sees, the number of distinct root skill names the dataset shows for the
+  repository (1; 2 to 5; 6 to 20; 21 or more): share of P1; share of repositories lacking a file; mean names from
+  the tree divided by mean names from the dataset (the factor by which the dataset's count must be raised).
+- S12. Every SKILL.md path in the sampled trees that is not a root skill file (any directory, file name in any
+  letter case), present throughout by the same rule and matched by path: number of such files, share of
+  repositories that have one, and coverage. This says whether the loss extends beyond root files inside P1.
+- S13. The RQ2 counts with the tree side restricted to files present throughout (names per repository, share
+  with six or more names, share with a mirrored name), against the dataset, so that RQ1 and RQ2 use one file
+  population. Also the ratio dataset over tree for the share with a mirrored name, with its interval.
+- Planned use of results already in this log: the per-product figures (P1, trees) and the 60 labels return to the
+  paper as what the corrected measurement shows about mirrored skills, a maintenance question the challenge
+  names. The labels stay on the subset they were drawn from, and the paper says so.
+- Results (src/spread_checks.py more).
+  S10. Share missing (files; share of all missing files), by small / crowded / widely copied:
+  small, crowded, copied 70.8% (3,062; 12.8%); small, crowded, other 29.2% (1,646; 3.5%); small, sparse, copied
+  63.9% (4,443; 17.0%); small, sparse, other 36.3% (10,063; 24.9%); large, crowded, copied 68.6% (841; 3.3%);
+  large, crowded, other 10.5% (113; 0.1%); large, sparse, copied 51.5% (8,592; 29.4%); large, sparse, other 11.4%
+  (10,854; 9.0%). Raw and standardized over the other two factors: copied 58.7% against 23.4%, +36.2 points
+  (+23.6 to +48.5); small 46.5% against 29.6%, +18.7 (+14.3 to +21.5); crowded 55.3% against 34.8%, +2.7 (-3.0 to
+  +5.3). Reading: crowding has no effect of its own. Sizes are crowded because widely copied content shares one
+  byte size, and among files that are not widely copied a crowded size loses no more than a sparse one (29.2%
+  against 36.3% small; 10.5% against 11.4% large). The S6 rise with crowding is therefore the copied-content
+  pattern seen through byte size, and the reading "the cap can account for part of the loss at crowded sizes"
+  is withdrawn: this table gives no sign that the 1,000-result cap at a single size loses files. Widely copied
+  content holds 62.5% of the missing files. Copying and small size each keep their difference.
+  S11. By root skill names the dataset shows (share of P1; lacking a file; tree names over dataset names; tree
+  shows more names): 1: 40.2%; 30.7% (26.3 to 35.3); 2.31 (1.95 to 2.73); 28.8%. 2 to 5: 36.0%; 58.5% (54.8 to
+  62.3); 1.90 (1.75 to 2.08); 58.1%. 6 to 20: 19.1%; 81.6% (77.6 to 85.4); 1.64 (1.53 to 1.76); 80.0%. 21 or more:
+  4.8%; 95.5% (90.5 to 99.0); 1.48 (1.35 to 1.84); 95.4%.
+  S12. Non-root SKILL.md files present throughout: 7,737 in 340 sampled repositories, 4,665 held. 13.8% of P1
+  repositories have one (12.2 to 15.6); coverage 59.3% (43.8 to 74.2), 63.6% (54.9 to 71.4) without the five
+  largest; 59.5% of those repositories lack one (52.7 to 66.3). All SKILL.md files in P1 repositories: 62.0%
+  (54.3 to 67.2). The loss is the same outside root agent directories.
+  S13. Tree side restricted to files present throughout; tree, dataset, difference, dataset over tree: mean
+  names 14.7; 10.1; +4.7 (2.7 to 7.5); 0.68 (0.60 to 0.74). Six or more names 34.9%; 23.9%; +11.1 (9.4 to 12.6);
+  0.68 (0.65 to 0.72). A mirrored name 10.4%; 7.7%; +2.7 (1.7 to 3.7); 0.74 (0.68 to 0.82). The paper's RQ2 uses
+  these, so both questions use one file population; the snapshot-tree figures (15.9, 37.3%, 11.2%) include
+  files added during the window.
+- S10 margin for a figure (same table, crowding pooled): share missing for the four groups small or large by
+  widely copied or not, with intervals. No new cut.
+  Result: small, not widely copied 35.3% (33.0 to 38.1); small, widely copied 66.7% (57.3 to 75.5); large, not
+  widely copied 11.4% (8.8 to 17.3); large, widely copied 52.9% (39.7 to 67.8). Widely copied content is 40.0% of
+  files and 62.6% of missing files.
+- results/per_repo_hashed.csv written by src/export_per_repo.py (2,083 rows; repository as SHA-256 of its
+  lower-cased name; counts, stratum, weight, days from snapshot commit to the window).
+
+Drift classes and labels on P1 (2026-12-22, night): design, fixed before any blob is fetched
+- Why. Fifteen cold reads in three rounds discounted the drift classes and the 60 labels because both are for
+  P2, which selects on the outcome. Both are measured from trees, so the only gap between P2 and P1 is the 203
+  sampled repositories outside P2. They hold 95 diverged names in 14 repositories (27.7% of P1's weighted
+  diverged names), and their copies were never downloaded. Known already: mirrored names diverge at 23.3% in P2
+  and 17.4% in P1, so the populations do differ in how often copies diverge.
+- Step 1 (src/drift_p1.py fetch, classify). Download both copies of every diverged name of the sampled
+  repositories outside P2 (about 250 blobs) and class them with the unchanged rules of src/drift_check.py
+  (formatting only; front matter only; body). Report the class shares for P1, with the usual weights and
+  bootstrap, and beside them for P2 and for the repositories outside P2, so that the effect of the selection is
+  visible. Report for P1 the share of mirrored names whose bodies differ.
+- Step 2 (src/drift_p1.py sample). A supplementary labelling sample: 30 names drawn at random (seed 20261222)
+  from the names outside P2 whose bodies differ, or all of them if there are fewer. Same guide (v3), same two
+  coders, blind, same three labels, disagreements settled together. Material under
+  labelling/drift-60/material/p1/ (not committed), blank sheet labelling/drift-60/sheet-p1.csv.
+- Step 3, after labelling (src/drift_p1.py estimate). P1 label shares by post-stratification: the P2 share
+  (from the 60 labels) and the outside share (from the supplementary labels), each weighted by its part's
+  weighted count of names whose bodies differ. Interval by resampling repositories within strata, with the
+  labelled names of a resampled repository carried along. Agreement (Cohen's kappa) reported for the
+  supplementary sample alone and for all labels together.
+- If the supplementary labels cannot be had before the deadline, the paper reports the automatic classes on P1
+  and the label shares for P2 with bounds for P1 (every unlabelled outside name substantive, or none).
+- Step 1 result (src/drift_p1.py fetch, classify; 2026-12-22, night). 195 blobs requested, 18 returned 404; 976
+  diverged names in P1 (881 in P2, 95 outside), 9 left out because a copy could not be fetched.
+  Of diverged names, P1 | P2 | outside P2: line endings or trailing whitespace 1.0% (0.2 to 2.2) | 1.4% | 0.0%;
+  whitespace or wrapping 1.5% (0.1 to 3.6) | 2.1% | 0.0%; front matter only 14.1% (4.6 to 26.1) | 8.1% (3.3 to
+  14.1) | 29.8% (0.0 to 70.2); body differs 83.4% (71.5 to 93.1) | 88.4% (82.2 to 93.9) | 70.2% (29.8 to 100).
+  Of mirrored names: diverged 17.5% (13.0 to 23.7) | 23.5% (19.3 to 28.2) | 10.6% (4.0 to 21.3); body differs
+  14.5% (10.7 to 19.6) | 20.6% (16.9 to 24.8) | 7.3% (1.8 to 16.0). P2 holds 76.7% (61.6 to 93.2) of P1's weighted
+  body-differing names, the rest 23.3%.
+  These runs do not apply the exclusion of six symlink candidates used for the paper's P2 figures (88.2%, 23.3%,
+  20.4%), which is why the P2 column differs from them by 0.2 points; the paper's P1 figures will apply it.
+  Reading: the selection does change the result. On P1 a mirrored name has differing bodies in 14.5% of cases,
+  not 20.6%, because the repositories outside P2 mirror many names that are nearly all identical. The outside
+  part rests on 13 repositories, so P1 intervals are wider.
+- Step 2 done: 30 names drawn from the 66 outside P2 whose bodies differ (8 repositories).
+
+Fifth set of checks (2026-12-22, night), fixed before they are run; they answer the third round of cold reads
+- S14. All five reads found the Table factors (S11) inconsistent with the RQ2 row (S13): S11 counted names in
+  the whole snapshot tree, S13 only files present throughout. Redo S11 with names counted on files present
+  throughout, so the two agree, and give each factor also without the five repositories with the most weighted
+  files (src/spread_checks.py fix).
+- S15. Three reads asked whether the copied-content gap is a repository-size effect, since large repositories
+  lose more files. Share missing for widely copied and other files within classes of repository size (root
+  skill files present throughout: 1 to 5; 6 to 20; 21 or more), and the copied-minus-other difference
+  standardized over size class by small/large file, with weights proportional to files (same command).
+- S16. The P1 drift classes of step 1 above with the six symlink candidates removed, as in the paper's earlier
+  P2 figures (src/drift_p1.py final): class shares of diverged names, and of mirrored names the share diverged
+  and the share whose bodies differ.
+- Results.
+  S14 (names on files present throughout). Overall tree over dataset 1.47 (14.74 against 10.05), 1.46 without
+  the five largest. By names the dataset shows (lacking a file; tree over dataset; tree shows more names;
+  median tree names): 1: 30.7%; 2.02 (1.70 to 2.41); 26.2% (22.1 to 30.5); 1. 2 to 5: 58.5%; 1.75 (1.61 to 1.90);
+  54.2% (50.6 to 57.9); 4. 6 to 20: 81.6%; 1.51 (1.40 to 1.63); 75.0% (70.6 to 79.2); 11. 21 or more: 95.5%; 1.38
+  (1.17 to 1.66), 1.16 (0.88 to 1.43) without the five largest; 89.4%; 40. These replace the S11 factors in the
+  paper. The factors are ratios of totals and the top group leans on five repositories.
+  S15. Share missing, widely copied against other, by repository size: 1 to 5 files 62.4% (55.0 to 69.0)
+  against 15.2% (13.2 to 17.2); 6 to 20 files 76.5% (71.6 to 80.8) against 23.0% (20.9 to 25.2); 21 or more 56.0%
+  (42.9 to 70.4) against 24.9% (21.1 to 37.5). Standardized over repository size and small or large file: +37.5
+  points (+22.6 to +47.8). The copied-content gap is not a repository-size effect.
+  S16. P1 drift classes with the six symlink candidates removed (961 names, 239 repositories): formatting only
+  2.6% (0.8 to 5.0); front matter only 14.2% (4.6 to 26.3); body differs 83.2% (71.2 to 93.0). Of mirrored names:
+  diverged 17.4% (12.9 to 23.5); body differs 14.4% (10.6 to 19.4). These replace the P2 class figures in the
+  paper.
+- Citation audit (2026-12-22, night). Every cited source was opened again. Corrected: author order of Gao et
+  al. (arXiv listing); Schroder and Cito is Empirical Software Engineering 27(2), article 30, 2022; the date
+  field of the Anthropic blog entry. Reworded: the 58.7% of Jia et al. is name sharing, mostly with different
+  content, and is no longer cited as evidence of copying; Kalliamvakou et al. is cited for mined data
+  misrepresenting activity; the 1,000-result cap is cited to the GitHub documentation with Dabic et al., and the
+  keyword-splitting studies (both of which state that results may be missed) are cited where the cap is discussed.
+- Supplementary labels (2026-12-22, night). Both coders labelled the 30 pairs blind. Agreement on the 30:
+  Cohen's kappa 0.93, raw 0.97, one disagreement (sid 111, adapted against substantive; both notes say torn).
+  All 90 pairs: kappa 0.89 (0.78 to 0.98), raw 0.94. Estimator written as src/drift_p1.py estimate (post-
+  stratified over P2 and outside P2 by the weighted count of body-differing names; replicates resample
+  repositories and carry their labelled pairs). Preview before sid 111 is settled, agreed labels only for the
+  30: P1 substantive 58.1% (42.1 to 74.3), adapted 39.1%, cosmetic 2.8%; outside P2 alone 62.1% substantive (20.0
+  to 95.2). The reported figures follow once labelling/drift-60/resolved-p1.csv gives the label for sid 111.
+- Step 3 result (src/drift_p1.py estimate, run by the first coder after both coders agreed that sid 111 is
+  substantive; labelling/drift-60/resolved-p1.csv). Outside P2: kappa 0.93, raw 0.97, one disagreement, settled.
+  All 90 pairs: kappa 0.89 (0.78 to 0.98), raw 0.94; five disagreements in all, settled together. P2 holds 76.4%
+  of P1's weighted body-differing names. Share of names whose bodies differ, P1 | P2 | outside P2: substantive
+  58.4% (42.4 to 74.7) | 56.9% (39.4 to 74.9) | 63.3% (23.1 to 95.7); adapted 38.9% (22.8 to 55.1) | 40.6% | 33.3%;
+  cosmetic 2.8% (0.0 to 6.2) | 2.6% | 3.3%. P1 substantive of diverged names 48.6% (33.6 to 63.4); of mirrored
+  names 8.4% (5.3 to 12.6). With pairs either coder noted as delegated counted as not substantive: 47.7% (30.9
+  to 64.0). Reading: the label shares do not differ between P2 and the rest; the selection changed how often
+  copies diverge (S16), not what kind of difference they show. The paper reports the P1 figures.
+
+Sixth set of checks (2026-12-22, night), fixed before they are run; they answer the fourth round of cold reads
+- Fourth round: five reads scored 4, 4, 4, 4, 3; one would nominate. Four asked that the mirrored-skill part
+  show the effect of the loss, not stand as a second study, and three asked for a published figure recomputed.
+- S17. The mirrored-skill example measured from both sources, P1, tree side on files present throughout, six
+  symlink candidates removed from both sides: mirrored names per 100 repositories; diverged mirrored names per
+  100 repositories; share of repositories with a diverged mirrored name; and for Cursor, Copilot / VS Code and
+  OpenCode the share of repositories with a name in two of the directories the product reads. Tree, dataset,
+  difference with interval, and dataset over tree (src/spread_checks.py example).
+- S18. Two figures the dataset paper gives or asks for, on root skill files present throughout in P1, from the
+  files the dataset holds and from all files in the trees: (a) the share of files that are copies of another
+  file in the dataset (the dataset holds the same SHA in another row; the dataset paper reports 50.5% for all
+  its files); for a missing file any dataset row with its SHA counts, and a missing file with content the
+  dataset lacks counts as not a copy, so the tree figure is a lower bound; (b) the share of files under .agents,
+  the vendor-neutral location the dataset paper asks about.
+- S19. Ground truth independent of later history: the headline two estimates restricted to repositories whose
+  head on the default branch in December 2026 was still the snapshot commit (commits_since = 0 in
+  data/private/rq1/first_parent/), where no later rewrite or merge can have changed what the tree shows.
+- Results (src/spread_checks.py example). Tree; dataset; difference; dataset over tree.
+  S17. Mirrored names per 100 repositories 82.7; 33.5; +49.3 (35.2 to 65.1); 0.40 (0.33 to 0.50). Diverged
+  mirrored names per 100 repositories 14.6; 7.3; +7.3 (5.1 to 10.2); 0.50 (0.38 to 0.61). Repositories with a
+  mirrored name 10.3%; 7.7%; +2.6 (1.7 to 3.5); 0.75 (0.69 to 0.82). Repositories with a diverged mirrored name
+  3.9%; 2.6%; +1.3 (0.8 to 2.1); 0.66 (0.54 to 0.78). Mirrored names that diverged 17.7%; 21.8%; -4.1 (-9.7 to
+  +1.2). A mirrored name in one product's directories: Cursor 6.9%; 4.8%; +2.1 (1.3 to 2.9); 0.70 (0.62 to 0.79).
+  Copilot / VS Code 5.7%; 4.0%; +1.7 (1.0 to 2.5); 0.70 (0.61 to 0.80). OpenCode 5.6%; 3.9%; +1.7 (1.0 to 2.5);
+  0.69 (0.60 to 0.79). Of those, copies differ: Cursor 30.8%; 32.2%; -1.4 (-6.9 to +4.7). Copilot 26.3%; 28.0%;
+  -1.7 (-7.7 to +4.7). OpenCode 30.9%; 31.1%; -0.2 (-6.8 to +6.7). Reading: every count is low in the dataset,
+  by a quarter to a half or more, and every share among the mirrored names it does hold is unchanged within
+  its interval. This is the example the paper uses for the effect of the loss.
+  S18. Copies of another file in the dataset: 77.0% of all files (lower bound); 73.6% of held files; +3.3 (-0.3
+  to +12.0). Files under .agents: 55.0%; 54.0%; +1.0 (-2.5 to +9.5). Neither file-level share moves clearly.
+  S19. Head in December still the snapshot commit: 1,063 repositories (50.1%); lacking a file 53.4% (49.8 to
+  57.0); coverage 58.1% (48.9 to 66.4). Head moved since: 945; 54.2% (50.4 to 58.0); 65.7%. No record: 75. The
+  headline does not depend on history after the snapshot.
+- S18 addition, fixed before it is run: the share of files whose content is widely copied (10 or more other
+  repositories, as in S10), among held files and among all files in the trees, with the difference.
+  Result: widely copied content is 40.0% of all files (28.3 to 56.0) and 26.5% of held files (14.4 to 45.5);
+  difference +13.5 points (+8.2 to +19.6). The dataset understates how much root skill content is shared by
+  many repositories, while the any-copy share of S18 barely moves.
+- Paper (2026-12-22, night): title returns to "Half"; RQ2 is rebuilt around S17 as a worked example measured
+  from both sources, with the per-product rows now tree against dataset; S18, S19 and the widely-copied share
+  enter the text; the abstract states the nonresponse bounds and that loss in the index cannot be told from
+  loss in collection. Placeholders stand for the extension sample and the archive DOI until both exist.
+
+Fifth round of cold reads, and two overnight runs (2026-12-22, night): designs fixed before either is run
+- Fifth round: five reads (4, 4, 4, 4, 3), none would nominate. Asked what would change the vote, all five named
+  the same two things: the cause of the loss, and rebuilt rows for the whole frame, not a sample.
+- Frame census (src/frame_census.py). The REST route needs about 317,000 calls for path and SHA of all P1, 63
+  hours with one token. Git itself has no such limit: a bare clone with --filter=tree:0 fetches commits only,
+  git rev-list -1 --before gives the snapshot commit and git ls-tree -r its SKILL.md paths and blob SHAs. On six
+  first-sample repositories this took about 2 seconds each and gave the same commit and the same blobs as the
+  cached REST trees. Plan: every P1 repository (120,926), in a random order (seed 20261223) so that whatever is
+  done by morning is a simple random sample of the frame; same rule as the first sample (tree at the last commit
+  before 2026-07-20 22:26 UTC by committer date; tree at the last commit before 2026-07-09 17:26 UTC as well where
+  the first falls inside the window). Output: data/private/census/trees.jsonl in the format of the REST trees.
+  Validation, before any estimate is read: for every repository also in the first sample, the census commit and
+  blobs are compared with the cached REST tree; the share that agree is reported. Estimates: the headline pair
+  and the RQ2 rows, unweighted over the repositories done (census, or simple random sample if incomplete), with
+  the first sample kept as the primary design-based estimate if the census is incomplete, and replaced by the
+  census if it is complete. Rebuilt rows for every repository done go to the archive (hashed repository, path,
+  SHA, held by the dataset or not, present throughout or not).
+- Locating the loss (src/locate_loss.py). Question: are the missing files absent from GitHub's code-search index,
+  or in the index and not returned to a size-partitioned search? Limits: it tests the index of December 2026,
+  not July, so it is restricted to first-sample repositories whose head is still the snapshot commit, where
+  every file is unchanged since.
+  Step A. Up to 400 such repositories with two or more root skill files present throughout, in random order
+  (seed 20261223). One repository-scoped query each (filename:SKILL.md repo:OWNER/NAME, all pages). For held and
+  for missing files: the share the query returns. Prediction if the index lacks the missing files: missing files
+  are returned far less often than held ones. Prediction if the loss is in retrieval: both are returned at
+  about the same rate.
+  Step B. For up to 150 missing and 100 held files that step A found in the index, the query the dataset used,
+  by exact byte size (filename:SKILL.md size:N..N, all pages). Recorded per query: total_count on each page,
+  results, distinct results, and whether the file is among them. Read only for queries whose total_count stays
+  under 1,000 on every page, where the cap cannot be the reason. Prediction if code search returns incomplete
+  lists to broad queries: files found by the repository query are missing from the size query, more often for
+  widely copied content. Prediction if search is complete under the cap: they are present, and the loss of
+  July lies in collection or in an index state we cannot recover.
+  The split of widely copied against other content uses the definition of S10.
+- S20, fixed before it is run (src/spread_checks.py pairs). The paper said the pairs the dataset misses "are not
+  trivial", but the classes and labels cover every diverged name in the trees. Split the diverged names by
+  whether the dataset shows them as diverged (it holds two or more of the name's paths in different agent
+  directories with different SHAs) or misses them. For each group: names, share whose bodies differ (automatic
+  class), and among the 90 labelled pairs the share substantive (each label weighted by its repository weight
+  times its part's post-stratification factor; interval by resampling labelled pairs).
+- S21, fixed before it is run (same command). Mean skill names per repository from the trees (files present
+  throughout) and from the dataset, and their ratio, without the five repositories with the most weighted
+  files; the same for mirrored and diverged names per 100 repositories.
+- Results (src/spread_checks.py pairs).
+  S20. Of the diverged names in the snapshot trees (weighted), the dataset shows 43.0% as diverged and misses
+  57.0%. Bodies differ in 78.7% (58.1 to 94.7) of those it shows and 86.9% (77.5 to 95.1) of those it misses.
+  Labelled pairs: 44 shown, 64.7% substantive (50.0 to 78.3); 46 missed, 54.1% substantive (33.4 to 73.6). The
+  missed pairs are not clearly different from the ones the dataset shows.
+  S21. The five repositories with the most weighted files have 1,216 to 9,174 names in their trees and are all
+  in the collection stratum. Mean skill names without them: tree 7.80, dataset 5.33, dataset over tree 0.68 (0.63
+  to 0.76), against 14.74, 10.05 and 0.68 (0.60 to 0.74) with them. Mirrored names per 100 repositories 82.5
+  against 33.5 without them (0.41), and diverged names 14.7 against 7.3 (0.50): unchanged. The level of the
+  means depends on the five; the ratios do not.
+- Interim look at the locating experiment (2026-12-22, 23:05 MST; 156 of 400 repositories of step A, step B not
+  begun), read only to draft the paper's wording; the reported figures will be those of the full run. The
+  repository-scoped query returns 98.2% of files the dataset holds (95.6 to 99.7) and 98.0% of files it lacks
+  (94.4 to 99.7); widely copied missing files 98.8%, other missing files 96.0%. No query refused, none at 1,000
+  results. If this holds, the missing files are in GitHub's index in December, and the loss is not a standing
+  gap in what GitHub indexes.
+- Census fix (2026-12-22, 23:00 MST): git reports a repository that is no longer public as "unable to get
+  password from user"; the first hours of the run logged these as failures (about 10% of repositories, the share
+  unavailable in the first sample). The script now records them as unavailable, and the run is repeated once
+  after it ends to pick them up.
+- Sixth close reading (2026-12-22, 23:20 MST), five readers, on a draft written as though the census and the
+  locating experiment were complete (placeholders for every value not yet measured). Each reader voted under two
+  outcomes of step B. If the size-restricted queries return missing and held files alike: scores 4, 3, 4, 4, 4;
+  one of five would shortlist, as borderline. If they return clearly fewer of the missing files: 5, 4, 5, 5, 4;
+  all five would nominate, on condition that the mechanism leads the abstract. Shared reason against in the first
+  case: the cause is not located, and a December index cannot stand for July's.
+  Corrected in the draft: "outside our frame" is 57% of repositories, not 55% (55% have no root skill file, 2%
+  are forks or invalid); the index claim now says December wherever it appears; "rebuilt rows for the whole
+  frame" now says every frame repository still available; 0.626 squared is called a benchmark, since the loss is
+  not independent.
+  To compute before submission, from data already held (design to be logged first): (a) the share of tree-side
+  mirrored and diverged names for which the dataset holds both copies, so that "finds half" and "misses 57%" are
+  nested figures; (b) expected pair retention under the observed loss by copying class; (c) the three-property
+  table without the five largest repositories; (d) what step B excluded as capped, by missing or held and copied
+  or other; (e) coverage of all SKILL.md paths in frame repositories from the census trees.
+- Census validation (2026-12-23, 08:55 MST; src/census_report.py validate), read before any census estimate, with
+  the rerun for unavailable repositories still going (117,307 of 120,926 recorded: 108,619 available, 8,688
+  not). Of the 2,226 first-sample repositories recorded so far, the census and the REST trees agree on available
+  or not in 98.5%. Of the 2,054 available in both: same snapshot commit 99.4%, same SKILL.md paths and SHAs
+  99.7%, same start-of-window tree 99.9%. The differences seen are repositories whose history changed between
+  the two reads (a different commit, in a few cases no files at that commit) and one tree the REST API had
+  truncated. To be repeated once the rerun ends; the paper reports the final figures.
+- locate_loss.py (2026-12-23, 08:47 MST): step B stopped at size 155 of 239 on a response cut off mid-read
+  (http.client.IncompleteRead); the script now retries on it and the run was resumed. Sizes already saved are
+  not queried again.
+- Census complete (2026-12-23, 08:50 MST): 120,923 repositories recorded (three frame names differ only in
+  letter case and fall together), 108,619 available, 12,304 unavailable (10.2%), none failed. Validation
+  repeated on all 2,300 first-sample repositories: available or not agrees in 97.9%; of the 2,054 available in
+  both, same commit 99.4%, same SKILL.md paths and SHAs 99.7%, same start-of-window tree 99.9%.
+- Census estimates, design (written before computing; src/census_report.py estimate). As logged, the census is
+  complete and so replaces the sample for the headline pair; the sample stays in the paper as the design-based
+  estimate made first, with its intervals, and for everything that needed content or labels. Definitions as in
+  rq1_estimate.measure_repo: root skill files in the snapshot tree that are also in the start-of-window tree
+  where the snapshot commit falls inside the window ("present throughout"); a file is held if the dataset has a
+  row with that repository and path. Reported, unweighted over available repositories with at least one such
+  file: share incomplete; the same among those with two or more; share of files held, with and without the five
+  repositories with most files; share of files in those five; median share held per repository; bounds on the
+  share incomplete if every unavailable repository were complete or incomplete; the number of available
+  repositories with no such file. No intervals: it is a count of the frame, and its error is nonresponse and
+  the snapshot rule, not sampling. Also, for the reader's point on scope: the same share of files held for
+  SKILL.md files outside root agent directories in frame repositories (all paths ending in SKILL.md that do not
+  match the root pattern, same present-throughout rule). Rebuilt rows: one row per SKILL.md file in the snapshot
+  tree of every available repository (SHA-256 of the lower-cased repository name, path, blob SHA, root or not,
+  present throughout or not, held or not).
+- Census estimates, result (2026-12-23, 09:05 MST; data/private/census/estimates.json). 108,619 available
+  repositories; 103,071 have a root skill file present throughout (5,548 available ones have none at the
+  snapshot). Incomplete: 52.2% (sample: 53.7%, 51.2 to 56.2). If every unavailable repository were complete
+  46.6%, if every one incomplete 57.3%. With two or more files: 73.0% of repositories, 71.3% of them incomplete
+  (sample: 73.3%, 71.0 to 75.6). Files: 1,200,080 present throughout, 60.8% held (sample: 62.6%, 54.0 to 67.7;
+  58.4% without five). The five repositories with most files have 3.0% of the files in the census (they carried
+  44% of the weighted files in the sample because of their sampling weights); without them 60.3%. Median share
+  held per repository 90.9% (sample 88.9%). SKILL.md files outside root agent directories in frame
+  repositories: 433,622 present throughout, 70.1% held (sample: 59.3%, 43.8 to 74.2). Every census figure lies
+  inside the sample's interval. Rebuilt rows: results/rebuilt_rows.csv.gz, 1,736,541 rows (58 MB), of which
+  470,361 are root skill files present throughout that the dataset lacks. The file is over GitHub's 50 MB
+  advisory size, so it goes to the archive and not into the repository.
+- Locating the loss, result (2026-12-23, 10:15 MST; full run). Step A, 400 repositories, none refused, two at
+  1,000 results: the repository-scoped query returns 87.9% of held files (79.7 to 98.5) and 85.2% of missing
+  files (75.4 to 99.3); missing widely copied 82.4%, missing other 91.7%, held widely copied 77.9%, held other
+  97.8%. The interim 98% fell because the two repositories at 1,000 results cannot be listed in full. Step B,
+  250 files (150 missing, 100 held, all found in step A) at 239 sizes: where total_count stayed under 1,000
+  (188 files), the size-restricted query returns 39.6% of the missing files (42 of 106) and 95.1% of the held
+  ones (78 of 82); missing widely copied 27.0% (20 of 74), missing other 68.8% (22 of 32), held widely copied
+  90.0% (36 of 40), held other 100% (42 of 42). At sizes with 1,000 or more: 38.7% of 62 files. total_count
+  differed between pages in 200 of 239 queries; 39 under 1,000 returned fewer distinct results than total_count;
+  incomplete_results was never flagged. So a replay in December of the dataset's kind of query fails to return
+  most of the files the dataset lacks, and returns nearly all it holds, among files that are in the index.
+- Follow-up on step B, design (written before computing; src/locate_loss.py mechanism). (1) Wilson intervals
+  for the two main shares and the difference with a bootstrap over repositories. (2) The capped sizes split by
+  missing or held and copied or other, so that the exclusion is visible. (3) For each file the size query did
+  not return: does the same query return another file with the same blob SHA (the same content from another
+  repository)? If most unreturned files have a returned twin, the search is returning one or a few copies of
+  identical content per query. Also the number of distinct repositories returned per SHA at each size against
+  the number the dataset holds for that SHA. (4) For unreturned files without a twin: whether the query's
+  distinct results fell short of its total_count.
+- Follow-up on step B, result (2026-12-23, 10:25 MST). (1) Sizes under 1,000 results: missing files returned
+  39.6% (Wilson 30.8 to 49.1; 42 of 106, 60 repositories), held files 95.1% (88.1 to 98.1; 78 of 82, 52
+  repositories); held minus missing 55.5 points (42.7 to 69.9, bootstrap over repositories). (2) At sizes of
+  1,000 or more: missing widely copied 37 of 111 files (6 returned), missing other 7 of 39 (3), held widely
+  copied 7 of 47 (6), held other 11 of 53 (9). (3) Every one of the 64 missing files the size query did not
+  return, and each of the 4 held ones, has a twin in the results: the same query returned the same blob SHA
+  from other repositories (median 88 twins for the missing ones). (4) No unreturned file lacks a twin. Only 12
+  of the 64 came from queries whose distinct results fell short of total_count, so in most cases total_count
+  itself leaves these copies out. (5) For widely copied content the query returns a median of 90 copies.
+  Reading: for a query across repositories, code search returns some of the copies of identical content and
+  not others, reports a total that agrees with what it returns, and sets no flag; a query scoped to the
+  repository returns the same file. Which copies are left out is stable enough that a replay five months later
+  separates the files the dataset holds from those it lacks. Not shown: why GitHub's search does this, or that
+  July's index behaved the same.
+- Paper (2026-12-23, 10:30 MST): every placeholder filled from the census and the locating experiment. As logged
+  beforehand, the complete census now gives the headline pair (52.2% incomplete, 60.8% of files held) and the
+  sample is reported beside it with its intervals; the nonresponse bounds are the census's (46.6% and 57.3%).
+  The cause paragraph reports steps A and B and the twin finding. Cut to fit: the delegated-pairs variant
+  (47.7%), the missed-pairs label share (54.1%), the per-product "three in ten", the closing sentence on three
+  shares in the conclusion. Still to compute from the list of the sixth reading: (a), (b), (c).
+- Seventh close reading (2026-12-23, 10:40 to 11:30 MST), on the draft with all results in: five readers, then
+  three on the revision, and a check of every number against this log (about 190 values, none unsupported or
+  stale). Scores 4, 4, 3.5, 4, 4, then 4, 4, 4; four of five, then three of three, would nominate on conditions
+  that were wording or accounting. Corrected: the sample sizes per stratum were printed in the wrong order
+  (collection 300, then 400, 800, 800); the conclusion used the sample's 73% beside the census's 71%; the
+  first-parent check was run on the project-only subset and is now described so; "470,361" now says present
+  throughout; the cause is worded as what a December replay shows (reproduces 64 of 106, July's index and the
+  collection run not examined); the repository accounting is stated (120,926 frame names, three repeating
+  others in letter case; 12,304 unavailable; 5,548 with no root skill file present throughout; 103,071).
+  For the record: the sample's headline uses the same denominator as the census, 2,001 of the 2,083 measured
+  repositories with a file present throughout (82 without, 4.1% weighted; census 5.1%). Twins among returned
+  files in step B: 91 of 120 (35 of 42 missing, 56 of 78 held). At sizes of 1,000 or more: held 15 of 18
+  returned, missing 9 of 44. Cut for space: the 43%/57% split of diverged names, the shares under .agents and of
+  copies, the by-files-in-tree breakdown (55/87/98%), the four-group figures in the text (they stay in Fig. 1b).
+- Paper (2026-12-23, 11:45 MST), after a third reading by two readers (scores 4 and 4, both would nominate; no
+  wrong number found): the means of skill names now lead with the figures without the five largest repositories
+  (7.8 and 5.3; 14.7 and 10.1 with them), since the census has 11.6 files per repository; the first-parent
+  check is reported as the 1.35% alone, because the 0.5-point comparison was run on the project-only subset;
+  the head-unchanged check (53.4%) and the 1.16 factor were cut for space. From the advisor's comments on the
+  21 December version, still applicable: how the 200 and the 90 were drawn, and that the five largest
+  repositories are all in the collection stratum. Not done: his request to mark each substantive pair as same
+  skill or unrelated (needs both coders).
+- Paper (2026-12-23, 11:55 MST): the two points readers called not fixable today are argued, not measured. (1)
+  July's index: held and missing are defined by what the search returned in July, so the 55-point gap in a
+  December replay is itself the evidence that the omission is stable; stated in the cause paragraph. (2) The 57%
+  of repositories outside the frame: the omission depends on content and size and not on path, and the dataset
+  lacks 30% of non-root SKILL.md files in frame repositories (census), so the rest is expected to be exposed;
+  stated as an expectation in the discussion. Cut for space: the symlink limitation.
+- Outside the frame, design (2026-12-23, 11:00 MST; written before any tree is read). Readers' standing
+  objection is that the frame is 43% of the dataset's repositories. Population: every repository in the dataset
+  that is not in P1 (282,200 minus 120,926 = 161,274; forks included, since the dataset lists them). Sample:
+  2,000 by simple random sampling, seed 20261224, names sorted before drawing (src/frame_census.py run
+  --outside 2000; output data/private/census/outside_v1.jsonl; same git route and snapshot rule as the census).
+  Measure (src/census_report.py outside): files whose name is SKILL.md in any letter case, anywhere in the tree
+  at the snapshot commit and present throughout the window; a file is held if the dataset has a row with that
+  repository and path. Reported, unweighted: repositories unavailable; available repositories with no such
+  file; among the rest, share incomplete and share of files held, each with a 95% interval from 2,000 bootstrap
+  resamples of repositories; the same without the five repositories with most files; bounds for the share
+  incomplete if every unavailable repository were complete or incomplete. Reading fixed in advance: this
+  population is conditional on the dataset holding some SKILL.md file of the repository, as the frame is on a
+  root skill file, so the figures again favor the dataset. Whatever the result, it is reported in one sentence
+  of the discussion in place of the argument written this morning.
+- Figure and table (2026-12-23, 12:10 MST). Fig. 1 now has (a) share of files missing by size and copying (the
+  S10 margins, as before) and (b) the replay: share of files the size query returned, by held or missing and by
+  copying, with 95% Wilson intervals: held other 100% (91.6 to 100; 42 of 42), held widely copied 90.0% (76.9 to
+  96.0; 36 of 40), missing other 68.8% (51.4 to 82.0; 22 of 32), missing widely copied 27.0% (18.2 to 38.1; 20
+  of 74). The histogram of per-repository coverage (old panel a) is dropped; its figures stay in the text.
+  Table I: shorter caption, intervals in a smaller size so the columns no longer touch, no change to any value.
+  The symlink limitation is back in.
+- Outside the frame, result (2026-12-23, 12:35 MST; src/census_report.py outside; 2,000 repositories read with
+  no failures). Unavailable 185 (9.2%); available 1,815, of which 61 have no SKILL.md present throughout; 1,754
+  measured. Incomplete: 34.9% (32.7 to 37.1); 31.6% to 41.2% if every unavailable repository were complete or
+  incomplete. Files present throughout: 18,108, of which the dataset holds 74.9% (67.8 to 80.5); without the
+  five repositories with most files (1,518, 1,326, 798, 421, 395) incomplete 34.8% and held 77.4%. Two or more
+  files: 54.5% of repositories, 64.0% of them incomplete; median two files per repository. So the loss is not
+  confined to the frame: it is present in the other 57% of the dataset's repositories at a lower rate (about a
+  third incomplete against half; a quarter of files missing against four in ten). The paper's discussion
+  reports this in place of the argument from path-independence.
+- Census means of skill names, design (2026-12-23, 12:50 MST; written before computing; src/census_report.py
+  names). A reader noted that the sample's mean of 14.7 names in the tree exceeds the census's 11.6 files per
+  repository, which cannot be: the sample mean is inflated by five heavily weighted repositories. The census
+  gives the frame's values without sampling error. Same definitions as rq1_estimate.catalog (a name is the
+  lower-cased skill folder of a root skill file); tree side on files present throughout, dataset side on the
+  dataset's rows for the repository, over the 103,071 measured repositories, unweighted: mean names per
+  repository from each source, their ratio, the share of repositories with six or more names from each, and
+  mirrored names per 100 repositories from each. These replace the sample's levels in the text where they
+  differ; Table I stays the sample's, labelled as such.
+- Census means of skill names, result (2026-12-23, 12:55 MST; 103,071 repositories). Mean names per
+  repository: tree 9.54, dataset 6.18 (dataset over tree 0.648; tree over dataset 1.544; sample 0.68 and 1.47).
+  Six or more names: tree 36.1%, dataset 23.6% (sample 34.9 and 23.9). Mirrored names per 100 repositories:
+  tree 109.9, dataset 51.9, ratio 0.472 (sample 82.7 and 33.5, 0.40, interval 0.33 to 0.50). Diverged names per
+  100: tree 26.9, dataset 15.2, ratio 0.564 (sample 0.50, 0.38 to 0.61). Repositories with a mirrored name:
+  tree 11.4%, dataset 8.4%, ratio 0.744 (sample 10.3 and 7.7, 0.75). Mirrored names diverged: tree 24.5%,
+  dataset 29.3% (sample 17.7 and 21.8). Every census ratio lies inside the sample's interval. The sample's
+  levels of the means (14.7 and 10.1) were inflated by five heavily weighted repositories; the paper now gives
+  the census means and drops the sample's mean row from Table I. With the census rate of files held (60.8%),
+  independent loss would leave 37% of pairs; the dataset shows 47% as many mirrored names as the trees.
+- GitHub's documentation of its code search (About GitHub Code Search, Limitations; page read 2026-12-23 from a
+  copy stored 2026-11-02) states that when a path search matches a file that exists in several repositories
+  with similar content, only a few of those files are shown and the rest sit behind "Show identical files".
+  The page describes the web interface and does not mention the REST endpoint. This is the documented behaviour
+  closest to what the replay found; the paper cites it and no longer says the rule is unknown.
+- Step B as a two-by-two (2026-12-23, 13:20 MST; from the follow-up figures above, no new computation). Among
+  the 188 files at sizes under 1,000 results: the query also returned the same content from another repository
+  for 159 (99 missing, 60 held) and left out 68 of them (64 missing, 4 held); it returned no other copy for 29
+  (7 missing, 22 held) and left out none. The paper states it this way.
+- Eighth close reading (2026-12-23, 12:40 to 13:20 MST): number check of about 290 values against this log, no
+  mismatch, nothing stale (the archive DOI, 10.5281/zenodo.25553675, reserved on 22 December, is recorded here
+  for the first time). Five readers: scores 4, 4, 4, 4, 4; all would nominate on conditions of wording. Changes:
+  GitHub's documented collapsing of similar files is cited; the census means replace the sample's in the text
+  and the mean row leaves Table I; step A's condition (two or more files) is stated; the conclusion no longer
+  generalises to "any dataset"; the contributions sentence, the crowding sentence and the head-unchanged check
+  were cut for space.
+- Paper stable (2026-12-23, 13:50 MST). Confirming round of three readers (scores 4, 4, 4; two would nominate,
+  one conditional) and a last errors-only reader (4; would nominate) found no wrong number; their points were
+  wording and labels, all applied: the abstract's 95% and 40% are stated for sizes under 1,000 results;
+  "incomplete flag never set" replaces "no sign"; census figures are marked; the outside-frame comparison is
+  like for like (74.9% of files held outside the frame against 63% of all SKILL.md files in frame repositories,
+  from the census: 60.8% of 1,200,080 root files and 70.1% of 433,622 others); "rebuilt rows for the frame"
+  now reads "rebuilt rows". Not settled: whether the repository removed in v1.1 is in the census.
+  Still to do before submission: Zenodo record must show no author (sandbox test), deposit and publish, pull
+  request for all uncommitted work, tag, HotCRP title, abstract and PDF.
+- Paper revised after an outside reader's comments (2026-12-23, 16:30 MST; 45 marginal comments, treated as the
+  priority). His main point: the paper did not say why the loss matters. Changes: the introduction now opens
+  with what the dataset is for (its authors offer it for research on reuse, maintenance and security; it is a
+  dataset of the MSR 2027 Mining Challenge, whose call is now cited) and states the findings in those terms;
+  definitions of skills, root skill files and the dataset moved to the background section; each method choice
+  gives its reason (why stratify, what the weights are, why the bootstrap, why 90 pairs were labeled); the
+  results open with a roadmap; the outside-the-frame sample is introduced in the method and reported as a fourth
+  check; the exploratory subsection says why file size is examined; the discussion is prose; the conclusion
+  begins with what was done. To make room, cut from the text (all remain in this log): the dropped
+  project-only rule and its 200 validation labels (kappa 0.64, 18%), the median share held per repository, the
+  estimate without the five largest repositories, the standardized gap by repository size (37.5), the
+  total_count detail (52 of 64) and the capped sizes (15 of 18, 9 of 44) in the replay, the independence
+  benchmark (37%), the sample row for six or more names, and the row counts of the repair check (30,033 and
+  21,675). No number changed. New figures in the text, all from this log: 161,274 repositories outside the
+  frame; "at most 34%" of rows in the frame (100 minus the 66% held by repositories with no root skill file).
+  The AI-use statement now says all sections. Not changed, with reasons: the heading "Acknowledgment" (IEEE
+  asks for the AI disclosure there); the term "present throughout" (it is used through the results).
+- Coder files checked before release (2026-12-23): the eight label files hold only an id, a label and free-text
+  notes; no personal name, repository name, URL or path in any. One file is in Windows-1252 encoding (curly
+  quotes and ellipses in notes) and is left as its coder saved it.

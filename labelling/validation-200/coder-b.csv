@@ -1,0 +1,201 @@
+sid,label,notes
+1,project,
+2,project,
+3,project,
+4,collection,
+5,project,"Couldn't tell with the readme. But looking at the file structure, I think it is supported by agent skills. I want to put it as a project"
+6,collection,
+7,project,
+8,project,CLI tool for managing the agents. Was unsure if the skills are part of the product or support the project. I am leaning towards project
+9,project,
+10,project,I don't see an installation… I see a file name milestone.md so I am leaning towards project
+11,project,
+12,project,
+13,project,
+14,project,I leaning more towards project because it has completed excerises
+15,project,
+16,project,
+17,collection,
+18,project,Leaning more towards project because it has other files other than sthe skills.
+19,collection,describes it as a plugin
+20,other,I don’t know what I am looking at.. I don't see any skills or any files
+21,project,
+22,project,
+23,project,
+24,project,its says its project but nothing much in the repo
+25,project,The readme doesn't have much but the description says a simple UI so im'm leaning towards project
+26,project,
+27,project,
+28,collection,The description says it’s a plugin
+29,collection,
+30,collection,
+31,project,
+32,project,
+33,other,Couldn't tell this the information given here
+34,project,I leanied towards the project looking at the files
+35,other,Couldn't tell
+36,project,
+37,project,
+38,collection,
+39,project,
+40,project,
+41,project,
+42,project,
+43,project,
+44,project,"Was unsure because I could see all the information but at the same time reading the description, I feel like it is a project."
+45,project,
+46,project,
+47,project,
+48,project,"Got confused looking at the word ""collection"" but I think this would still have a purpose with the skills"
+49,project,
+50,project,
+51,project,
+52,project,
+53,project,
+54,project,
+55,project,
+56,collection,
+57,project,
+58,project,
+59,project,
+60,project,
+61,collection,
+62,project,
+63,project,
+64,project,
+65,collection,
+66,project,
+67,project,
+68,project,
+69,project,
+70,other,Look at the projct description it looks like a project but the the repo infor is unavialable.. I couldn't pick because of this
+71,collection,
+72,project,
+73,other,"same as #70, I couldn't tell"
+74,collection,
+75,project,
+76,project,
+77,project,
+78,collection,
+79,project,
+80,other,Not enough info to tell if this is a project or a collection
+81,collection,
+82,collection,
+83,collection,
+84,project,
+85,project,
+86,project,
+87,collection,
+88,collection,
+89,project,
+90,other,Not enough info to tell if this is a project or a collection
+91,project,
+92,project,It says collection but it gives aconstellation architecture with an agen skill to support
+93,project,
+94,project,
+95,collection,
+96,project,
+97,project,
+98,other,
+99,collection,Looks like an add-on
+100,project,
+101,collection,I don’t see this will exists beyond the skills
+102,project,
+103,collection,
+104,project,collection of configuration files not agent skills
+105,collection,
+106,project,
+107,project,
+108,project,I'm on the fence about this. But it looks like it would survive even if I get rid of the skills
+109,project,
+110,collection,"looking at the files and the skills, it looks like a collection"
+111,project,"since they are comparing the prices, I am labeling this as project"
+112,project,
+113,project,
+114,collection,"Was very confused with this… Since they were giving some plugin information, I thought of labeling this as a collection than a project"
+115,collection,
+116,other,Couldn't tell with the description and the skill purpose is unclear
+117,project,
+118,other,
+119,project,
+120,project,
+121,project,
+122,project,
+123,collection,
+124,project,"even if I get rid of the skills, the library would remain so I labeled it as project"
+125,other,
+126,project,
+127,collection,
+128,project,
+129,collection,
+130,project,
+131,project,
+132,project,
+133,collection,
+134,project,
+135,project,
+136,project,
+137,project,
+138,project,"I wasn’t sure because they don't have the description. Looking at the entries, I thought it belongs to a project (they have docs, cmd…)"
+139,collection,
+140,project,
+141,other,
+142,project,
+143,collection,
+144,project,"I wansn't sure but looking at the entries, I thought it should belong to project. Still unsure though"
+145,project,it looks like a plugin but it might be a software. So labeling it as a project
+146,project,
+147,other,
+148,project,
+149,project,
+150,project,
+151,collection,
+152,project,
+153,project,
+154,project,
+155,project,
+156,project,
+157,project,"looking at the entries, I think this is a project"
+158,project,"looking at the entries, I think this is a project"
+159,project,"I was unsure whether to put this in other or as a project. Again looking at entries, I decided to put this as a project"
+160,project,
+161,project,
+162,project,
+163,project,
+164,collection,
+165,collection,
+166,project,
+167,project,
+168,project,"initially, I marked it as other but after looking at the the .lock and .nix file, I thought that this might exist independently"
+169,project,
+170,project,
+171,other,
+172,project,
+173,project,
+174,collection,
+175,collection,
+176,project,
+177,project,was confused with this because it has many agent skills assigned though plugins. But I think this is an application so I am considering it as a project
+178,project,
+179,project,
+180,collection,
+181,collection,
+182,collection,I was confused whether to put it as a collection or other. I don’t have much information but the decription also mentions skills so I put it as collection instead
+183,project,Iwas confused because it had a bunch of claude code skills but it also looks like an application. I leaned more towards project
+184,project,
+185,collection,
+186,collection,
+187,collection,
+188,project,
+189,project,
+190,project,
+191,project,
+192,other,
+193,project,
+194,project,
+195,project,
+196,project,
+197,project,
+198,collection,
+199,collection,Not entirely sure though. The entries looks like claude/agent so I labeled it as collection
+200,project,

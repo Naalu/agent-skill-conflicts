@@ -1,0 +1,31 @@
+sid,label,notes
+101,adapted,
+102,substantive,stub against full instructions; diff cut at 400 of 428
+103,substantive,mostly rewritten; workflow steps and severity scale differ
+104,substantive,shortened copy; examples and test steps missing
+105,adapted,
+106,substantive,run directory moved; .gitignore edit and handoff rule added
+107,substantive,one mode removed; tool-routing rule added
+108,substantive,large diff cut at 400 of 455; did not read every line
+109,substantive,extra step copies the report to docs/reviews
+110,adapted,
+111,substantive,torn with adapted: commands differ only in path but one copy has no front matter so no description to load on
+112,substantive,mostly rewritten; extra constraint and steps
+113,substantive,rests on front matter (allowed-tools; context; agent); body alone looks cosmetic
+114,adapted,agent name passed as script argument
+115,substantive,torn with adapted: model names are mapped per agent but two tiers collapse into one so the fallback changes
+116,adapted,
+117,adapted,
+118,substantive,mostly rewritten; activation and restart steps differ
+119,cosmetic,torn with substantive: skill name and description reworded but seem to cover the same requests
+120,substantive,run directory moved; .gitignore edit added
+121,substantive,shortened copy; examples and commands differ
+122,adapted,
+123,substantive,shortened copy; sections and template items missing
+124,substantive,allowed-tools in one copy only; lint command also dropped
+125,substantive,disable-model-invocation and allowed-tools in one copy only; approver also differs
+126,adapted,torn with substantive: nested-agent sentence differs but the steps map one to one
+127,substantive,base branch differs (dev against main); allowed-tools in one copy only
+128,substantive,mostly rewritten; delegated in part (setup steps replaced by skill pointers)
+129,adapted,
+130,adapted,

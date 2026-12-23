@@ -1,0 +1,61 @@
+sid,label,notes
+1,substantive,delegated; target is other copy
+2,substantive,delegated; target is other copy
+3,substantive,rewrite
+4,substantive,
+5,adapted,torn substantive: allowed-tools Bash vs shell
+6,substantive,/ replaced by $ in commands; torn cosmetic
+7,adapted,
+8,substantive,delegated; description differs
+9,adapted,
+10,substantive,/ replaced by $ in commands; torn cosmetic
+11,adapted,
+12,substantive,/ replaced by $ in commands; torn cosmetic; diff cut
+13,substantive,
+14,adapted,name dropped; argument-hint added
+15,adapted,
+16,adapted,.Codex path in .agents copy
+17,substantive,
+18,substantive,
+19,adapted,
+20,substantive,delegated; target is other copy
+21,substantive,
+22,substantive,delegated; target is other copy
+23,adapted,
+24,substantive,
+25,adapted,.Codex path in .agents copy
+26,adapted,
+27,substantive,agent-specific rules removed; torn adapted
+28,cosmetic,order swap only; torn adapted
+29,substantive,
+30,adapted,
+31,cosmetic,fence language and name only; torn adapted
+32,substantive,rewrite; translation incomplete
+33,adapted,
+34,adapted,
+35,substantive,/ replaced by $ in tool arguments; torn cosmetic
+36,substantive,delegated; symlink text to other copy
+37,substantive,rewrite
+38,adapted,
+39,substantive,
+40,substantive,/ replaced by $ in command; torn cosmetic
+41,adapted,
+42,substantive,delegated; target is other copy; adds step; translation incomplete
+43,substantive,description triggers differ
+44,adapted,
+45,substantive,both stubs pointing at each other; torn adapted
+46,substantive,delegated; target is other copy
+47,substantive,delegated; target is other copy
+48,adapted,.Codex path in .agents copy
+49,adapted,torn cosmetic: relative vs full path
+50,substantive,condensed rewrite; torn cosmetic
+51,substantive,extra escalation steps for Codex
+52,substantive,delegated; target is other copy; adds rule
+53,adapted,
+54,substantive,
+55,adapted,
+56,adapted,torn substantive: CLI command in one copy only
+57,substantive,git restore vs git checkout
+58,cosmetic,/ replaced by $ in URLs only
+59,substantive,rewrite
+60,substantive,diff cut
