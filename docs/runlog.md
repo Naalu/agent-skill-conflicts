@@ -72,7 +72,7 @@ July 2026 is a partial month; harness-visible is approximated by any repo-root d
 Date table: expiry/retirements.csv, 235 identifiers parsed from the three vendor pages (6 rows from prior knowledge).
 Resolver: resolve_only.py (exact match, dated-suffix rule, Anthropic alias rule, dead-family fallback).
 
-CORRECTION to Run 1 item 5. Reading 60 retired-model mentions in context showed one repository (ssrjkk/claude-skills)
+CORRECTION to Run 1 item 5. Reading 60 retired-model mentions in context showed one repository (name removed, 2026-12-23)
 contributes 4,775 generated skills carrying the front-matter tag "models: [gpt-4, claude-3]". The bare token "claude-3"
 is a family name, not a model identifier; it is now excluded.
   Skill level: 54,613 valid distinct skills name a model; 12,143 (22.2%) name one retired by 2026-07-31.
@@ -451,7 +451,7 @@ Amendment to the validation design (2026-11-02, before any repository is drawn o
 Byte-exact copy check: result (2026-11-02, src/fetch_trees.py then src/check_twins.py on the 200-repository validation sample)
 - 181 of 200 repositories fetched (19 gone, 2 trees truncated). GitHub holds 7,078 root-directory SKILL.md files in
   them today against 3,821 in the dataset; 126 repositories have more skills now than in July, 11 fewer.
-- file_sha in GitSkills is the git blob SHA (checked on wilsonfreitas/awesome-quant: e7ef43ac... and 1ea12159...
+- file_sha in GitSkills is the git blob SHA (checked on one repository, name removed 2026-12-23: e7ef43ac... and 1ea12159...
   match the tree). So a path on GitHub missing from the dataset whose blob SHA equals a dataset file_sha of the same
   repository is a byte-identical copy the dataset lacks.
 - 266 such paths in 19 repositories. Commit history (commits?path=...&until=2026-07-20T22:26Z): 259 existed at that
@@ -2381,3 +2381,23 @@ Fifth round of cold reads, and two overnight runs (2026-12-22, night): designs f
 - Correction (2026-12-23): the share of occurrences that are valid skills is 3,385,119 / 3,797,117 = 89.15%,
   which rounds to 89.1%; Run 1 of 2026-10-06 printed 89.2% and the paper carried it. The paper now says 89.1%.
   No other figure depends on it.
+- Archive check (16:39 MST, 2026-12-23). A trial archive of the tree (without paper/ and the files listed below)
+  was scanned for author names, handles, addresses, the repository's address, absolute paths and tokens: none
+  found. The same files were scanned for every repository name in the dataset (282,191 distinct names in
+  data/interim/slim). Names found and removed: two in this log (an example in Run 1's correction and the
+  repository used to check that file_sha is the git blob SHA), one in a comment of src/fetch_trees.py, and the
+  largest_repo field of docs/working-set-v1/thresholds.json, which results/working_set_thresholds.json already
+  omits. One name remains by design: a skill description in the calibration files mentions a repository, and
+  that text is public front matter. Left out of the archive: paper/, labelling/getting-started.md, the planning
+  documents (docs/plan.md, project-history.md, decisions.md, proposal.md, reproduction-feedback.md) and
+  docs/research-brief.md, which cites an issue thread by repository name. The four parquet files under
+  pilot/collide/out hold numeric library ids and no names. README.md rewritten for the submitted paper: it
+  described the earlier draft (old title, old tables, no census or rebuilt rows) and said the coders' notes were
+  not included, which stopped being true on 2026-12-23. It now states that the three scripts pinned to the
+  v1.0 Hugging Face revision fail as written, since that revision is no longer served.
+- Before the commit (2026-12-23): README.md no longer gives the paper's title, since the repository is public and
+  the paper is under double-anonymous review; an MIT license is added (LICENSE), with the copyright holder given
+  as "The authors of this replication package" until the review ends. To do after the decision: put the
+  authors' names in LICENSE and the title in README.md; point src/body_scan.py, src/size_test.py and
+  src/siblings_check.py at a dataset revision that is still served (or at the Zenodo archive of v1.0) and test
+  them; restore the documents left out of the archive if wanted.

@@ -1,146 +1,166 @@
-# What GitSkills Misses: replication package
+# Replication package: how complete is GitSkills inside the repositories it lists?
 
-Code, sampling rules, coding materials and aggregate results for the short paper *What GitSkills Misses: Nearly Half
-the Skill Files in Project Repositories* (MSR 2027 Mining Challenge). The paper compares the GitSkills dataset with
-the GitHub repositories it was mined from, measures how many skill files the dataset lacks, tests the code-search cap
-as a cause, and measures RQ1 (mirrored and diverged skills) from both sources. RQ2 reports the reliability of a
-codebook for competing skills.
+Code, sampling rules, label files, aggregate results and rebuilt dataset rows for a short paper submitted to the
+MSR 2027 Mining Challenge. The paper is under double-anonymous review, so this file does not give its title or
+its authors.
+
+The paper compares the GitSkills dataset with the git trees of the repositories it was mined from. It measures how
+many root skill files the dataset lacks inside those repositories and shows that the loss grows with the number of
+repositories that carry a file's content. It also replays the search to see where files drop out, and runs one
+study from both sources to show what the loss does to a count.
 
 Every rule, threshold, sample size and seed was written in [`docs/runlog.md`](docs/runlog.md) before it was
-applied. The run log is the full record of the study, including corrections and decisions made along the way.
+applied. The run log is the record of the study in date order, corrections included. It is long, and it also
+covers work that did not go into the paper (a codebook for competing skills, and a rule that separates projects
+from skill collections). Those files are kept here as they were.
 
 ## Dataset
 
 | | |
 |---|---|
-| Dataset | GitSkills, mined from public GitHub repositories 2026-07-09 to 2026-07-20 |
+| Dataset | GitSkills v1.0, mined from public GitHub repositories between 2026-07-09 and 2026-07-20 |
 | Paper | Destefanis et al., *GitSkills: A Dataset of Agent Skills on GitHub*, arXiv:2608.10906 (v3, 2026-09-11) |
-| Archive | Zenodo, doi:10.5281/zenodo.21875637 |
-| Copy used | Hugging Face Parquet export `mvaccargiu/gitskills`, revision `ebab17454a7c236f8f26b183567f1a126f42e3f8` (data files unchanged since 2026-08-10). The scripts download this revision. |
+| Archive of v1.0 | Zenodo, doi:10.5281/zenodo.21875637 |
+| Copy we used | Hugging Face Parquet export `mvaccargiu/gitskills`, revision `ebab17454a7c236f8f26b183567f1a126f42e3f8` |
 
-The dataset is not redistributed here. Scripts download what they need.
+The dataset is not redistributed here.
 
-## What is in this repository
+The Hugging Face export was replaced on 2026-12-20 by v1.1, which removes one repository, and the revision above is
+no longer served. `src/body_scan.py`, `src/size_test.py` and `src/siblings_check.py` still point at it, so they
+fail as written. To rerun them, take v1.0 from the Zenodo archive, or set `REVISION` in those files to the v1.1
+revision that `src/discovery_trace.py` uses. With v1.1, counts that include the removed repository differ.
+
+## Words used in the code and the run log
+
+The paper's terms came late, so the code and the log use older ones.
+
+| In the paper | In the code and the run log |
+|---|---|
+| Frame (non-fork repositories where the dataset holds a valid root skill file) | P1 |
+| Collection stratum | `not_p2` |
+| The other three strata | `p2_1dir_1name`, `p2_1dir_2plus`, `p2_2plus_dirs` |
+| Project repositories (a subset the paper no longer reports on) | P2 |
+| Checks numbered in the log | S1 to S21 |
+
+## What is here
 
 | Path | Contents |
 |---|---|
-| `results/` | Aggregate outputs behind every figure in the paper (see "Where each reported figure comes from") |
-| `src/` | Study code, one script per step; each docstring gives inputs, outputs and the run-log entry it implements |
-| `labelling/` | Labelling rounds: the calibration pairs with all three label files, the validation sheet and settled labels, the drift-check sheet and coders' guide, and the agreement scripts |
 | `docs/runlog.md` | Every rule before the data, every run, every correction |
-| `docs/codebooks/` | Coders' instructions (competing skills) |
-| `docs/` (other) | Study plan, decision log, literature brief, history of the pilots |
-| `pilot/` | Exploratory pilot scripts, kept exactly as they ran; source of the descriptive counts in Section III-A |
-| `paper/submission/` | LaTeX source of the submitted paper (`paper/msr2027/` is an earlier draft) |
+| `src/` | Study code, one script per step. Each docstring gives the script's inputs and outputs and the run-log entry it implements |
+| `results/per_repo_hashed.csv` | One row per sampled repository that was read (2,083): stratum, weight and counts from the tree and from the dataset |
+| `results/` (other files) | Aggregate outputs of earlier steps. Some belong to the analysis of project repositories, which the paper no longer reports |
+| `labelling/drift-60/` | The labels behind Section IV-E: both coders' files for the two draws (60 and 30 pairs), the settled disagreements, and the coders' instructions |
+| `labelling/validation-200/`, `labelling/calibration-180/` | Label files of the two strands that are not in the paper |
+| `docs/codebooks/`, `docs/references.md`, `docs/challenge.md` | Coders' instructions for the earlier strands, the reading list, and a note on the challenge call |
+| `pilot/` | Exploratory scripts from October 2026, kept as they ran |
+| `scripts/dec22_checks.sh` | Reruns the checks of 2026-12-22 in order |
 
-Not included: files that name repositories or quote skill bodies (the sampled repositories, their trees, the
-validation coders' material, the drift-check diffs) and the notes in the validation coders' label files. They live
-in `data/private/` and `labelling/*/material/`, which are git-ignored, and the scripts below rebuild them. The
-validation labels themselves are committed without the notes (`labelling/validation-200/labels-a.csv`, `labels-b.csv`).
+`rebuilt_rows.csv.gz` (58 MB) is a separate file in this record, because it is too large for the source tree. Put
+it in `results/` before running the check below.
 
-## Setup
+Not included: anything that names a repository or quotes a skill body. That covers the sampled repositories, their
+trees, the census output, the search results of the replay, and the material the coders read. The scripts write
+those files to `data/private/` and `labelling/*/material/` when they are rerun.
 
-Requires Python 3.12 or later, [uv](https://docs.astral.sh/uv/), `curl`, and for the GitHub steps the
-[GitHub CLI](https://cli.github.com/) signed in (`gh auth login`).
+## The rebuilt rows
+
+`rebuilt_rows.csv.gz` lists every `SKILL.md` file in the tree of each frame repository that was still available in
+December 2026 (108,619 repositories), at the last commit before the mining window closed. It has 1,736,541 rows.
+
+| Column | Meaning |
+|---|---|
+| `repo_sha256` | SHA-256 of the repository's full name in lower case |
+| `path` | Path of the file in the repository |
+| `blob_sha` | Git blob SHA of the file, which is what GitSkills stores as `file_sha` |
+| `root_skill_file` | 1 if the path has the form `.<directory>/skills/<name>/SKILL.md` at the repository root |
+| `present_throughout` | 1 if the path was in the tree at both ends of the mining window, or the repository did not change during it |
+| `held_by_dataset` | 1 if GitSkills v1.0 has a row with this repository and path, valid skill or not |
+
+Of the 1,200,080 root skill files present throughout, the dataset lacks 470,361. Anyone who holds GitSkills can
+hash its repository names and join these rows to it. The rows give a path and a SHA only. A file's content has to
+be fetched from GitHub, unless the dataset already holds the same SHA under another repository. Commit history is
+not rebuilt.
+
+## A check that needs no download
+
+With `rebuilt_rows.csv.gz` in `results/`, this prints the shares behind Fig. 1a and the sentence on the 100 most
+carried contents. It uses the Python standard library only (3.10 or later).
 
 ```bash
-git clone <this repository>
-cd <repository folder>
-uv sync                                   # installs the locked dependencies from uv.lock into .venv
+python3 src/census_report.py copies
 ```
 
-Steps that call the GitHub REST API read a token from the environment. Never write it into a file:
+Expected: 84.6%, 78.8%, 41.6% and 13.7% shown for content carried by 1, 2 to 9, 10 to 99 and 100 or more
+repositories, and 9.5% for the 100 most carried contents.
+
+## Setup for the rest
+
+Python 3.12 or later, [uv](https://docs.astral.sh/uv/), `git`, and the [GitHub CLI](https://cli.github.com/)
+signed in.
 
 ```bash
-export GITHUB_TOKEN=$(gh auth token)
+uv sync                               # installs the locked dependencies from uv.lock
+export GITHUB_TOKEN=$(gh auth token)  # read from the environment; never write it into a file
 ```
 
-## Reproduce
+Run every command from the top folder. Each step can be stopped and started again, and finished work is skipped.
 
-Run every command from the repository root. Each step is resumable: stop it and start it again, and finished work is
-skipped.
+## The steps
 
-### Quick check (about one minute, no download, no token)
+Steps that read GitHub see it as it is on the day they run. Repositories deleted or made private since our runs
+drop out, so counts of available repositories and the last digit of some estimates can move. Our reads were made
+between 2026-11-17 and 2026-12-23.
 
-Both reliability studies, from the committed label files:
-
-```bash
-uv run python labelling/agreement.py labelling/calibration-180/coder-a.csv \
-    labelling/calibration-180/coder-b.csv labelling/calibration-180/coder-c.csv
-uv run python src/validation_agreement.py
-```
-
-Compare the first output with `results/calibration_agreement.txt` (RQ2) and the second with
-`results/validation_agreement.txt` (the collection rule, Section III-B). The first script also rewrites
-`labelling/calibration-180/disagreements.csv` with identical content.
-
-### Full pipeline (about 12 GB downloaded, none of it kept; about 10,000 GitHub API calls; about 3 to 4 hours, almost all of it API calls)
-
-| # | Command | What it does | Time |
+| Step | Command | Reads | Cost |
 |---|---|---|---|
-| 1 | `uv run python src/body_scan.py 0 31` | Downloads the 31 artifacts parts one at a time (about 6 GB) and keeps a slim copy without file contents in `data/interim/` | about 15 min |
-| 2 | `uv run python src/build_working_set.py` | Populations P0 to P3 and the collection rules (`data/interim/working_set.parquet`, `cascade.csv`, `thresholds.json`) | under a minute |
-| 3 | `uv run python src/rq1_tree_sample.py` | Draws the 2,300-repository sample (seed 20261008) and reads each repository's tree at the snapshot commit; pauses once for the hourly API limit | 1.5 to 2 h |
-| 4 | `uv run python src/rq1_estimate.py` | Coverage and RQ1 estimates with bootstrap intervals (Table II) | about 5 min |
-| 5 | `uv run python src/size_test.py profile` | Downloads the parts again for file sizes and keeps a per-size profile | about 3 min |
-| 6 | `uv run python src/size_test.py fetch` | File sizes from each sampled repository's tree, one call each | about 40 min |
-| 7 | `uv run python src/size_test.py analyze` | The size test (Section IV-B) | seconds |
-| 8 | `uv run python src/drift_check.py fetch` | Downloads both copies of every diverged skill, one call per blob | about 30 min |
-| 9 | `uv run python src/drift_check.py classify` | Automatic classes of the divergence (Section IV-C) | seconds |
-| 10 | `uv run python src/dataset_scope.py` | Repositories outside the frame, and sizes over the cap | about 1 min |
-| 11 | `uv run python src/export_results.py` | Copies the aggregate results into `results/` and checks that none names a repository | about 1 min |
+| Dataset, slimmed | `uv run python src/body_scan.py 0 31` | The 31 artifact parts (see the note under Dataset) | About 6 GB downloaded, none kept; about 15 minutes |
+| Frame and strata | `uv run python src/build_working_set.py` | The slimmed dataset | Under a minute |
+| Sample of 2,300 | `uv run python src/rq1_tree_sample.py` | GitHub REST API, two to four calls per repository | 1.5 to 2 hours |
+| Sample estimates | `uv run python src/rq1_estimate.py`, then `uv run python src/spread_checks.py` and the same with `lag`, `more`, `fix` and `example` | Files from the two steps above | Minutes |
+| First-parent check | `uv run python src/snapshot_commit_check.py` (see its docstring) | GitHub REST API | Not timed |
+| Census | `uv run python src/frame_census.py run` | A bare clone of each frame repository, commits only | Ran overnight for us |
+| Census figures and rebuilt rows | `uv run python src/census_report.py validate`, then `estimate`, `names`, `copies`, `reconcile` | The census output | Minutes |
+| Outside the frame | `uv run python src/frame_census.py run --outside 2000`, then `uv run python src/census_report.py outside` | Bare clones, as above | Not timed |
+| Search replay | `uv run python src/locate_loss.py run`, then `report` and `mechanism` | GitHub code search, 10 queries a minute | About 4 hours |
+| Divergence classes | `uv run python src/drift_check.py fetch`, then `classify`; `uv run python src/drift_p1.py fetch`, then `classify` and `estimate` | One REST call per blob | About 30 minutes |
+| Repair check | `uv run python src/repair.py validate` | The sample's cached trees | Seconds |
+| Rows for one repository | `uv run python src/repair.py rows OWNER/REPO` | Two REST calls | Seconds |
 
-Then compare `results/` with the committed copy, for example with `git diff results/`.
+`census_report.py validate` compares the census with the sample's REST trees. We read it before any census
+estimate, and the log records it first.
 
-**Expect small differences.** Steps 3, 6 and 8 read GitHub as it is today. Repositories deleted or made private
-since our runs (2026-11-17 to 2026-12-01) drop out, so counts of available repositories and the last digit of some
-estimates can move. Everything read from the dataset (steps 1, 2, 5, 10) and the RQ1 sample draw in step 3 are exact:
-on a fresh clone they reproduce the committed files byte for byte. Download times were measured on a cloud machine;
-a home connection may be slower.
+## Where each figure in the paper comes from
 
-### Steps not needed to reproduce the figures
+The scripts print their results, and each printed figure is recorded in the run log beside the run that produced
+it, so the log entry is the reference for a number. The scripts are in `src/`. To find an entry, search the log
+for its title.
 
-- **Drawing the validation sample** (`src/draw_validation_sample.py`). It draws from `working_set.parquet` in row
-  order, and DuckDB returns that file's rows in no fixed order, so a fresh draw picks different repositories. The
-  quick check therefore reads the drawn sample's rule flags from `labelling/validation-200/sample_flags.csv` (no
-  repository names). The RQ1 draw sorts by repository first and is exact.
-- **Building coders' material** (`src/build_validation_material.py`, `src/drift_check.py sample`, `translate`). This
-  needs a DeepL key, and the result only matters to coders. It is not needed to reproduce any figure.
-
-## Where each reported figure comes from
-
-| In the paper | File in `results/` | Script |
+| In the paper | Script | Run-log entry |
 |---|---|---|
-| Populations P1, P2 (both rules), P3; Tukey fence | `population_cascade.csv`, `working_set_thresholds.json` | `src/build_working_set.py` |
-| Validation: kappa 0.64, collection precision 0.22 and recall 0.27, fallback rule | `validation_agreement.txt` | `src/validation_agreement.py` |
-| Table II, all rows; coverage 54.3%, complete 50.1%, identical copies 6.9% | `rq1_coverage_estimates.csv` (domains `P2 fallback` and `P1`) | `src/rq1_estimate.py` |
-| Size test: 77.6%, 64.4%, 42.3% missing; 53 sizes with 900 or more files | `size_test.csv`, `size_profile.csv` | `src/size_test.py` |
-| Six sizes over 1,000 files; 55% of repositories and 66% of rows outside the frame | `dataset_scope.txt` | `src/dataset_scope.py` |
-| Divergence by class: bodies differ for 88.4% of diverged names, 20.6% of mirrored names | `drift_classes.txt` | `src/drift_check.py classify` |
-| RQ2: kappa 0.61 (English 0.58, translated 0.68), 36 disagreements, LLM reader 0.68 and 0.37 | `calibration_agreement.txt` | `labelling/agreement.py` |
-| Repair cost: about 565,000 calls | arithmetic: 2 calls x 282,200 repositories | |
-| Descriptive counts in Section III-A (catalogs, valid share, name mismatch) | recorded in `docs/runlog.md`, 2026-10-06 to 2026-10-09 | `pilot/collide/` |
-
-Any other count in the text is recorded in `docs/runlog.md` next to the run that produced it.
-
-The search-cap demonstration in Section IV-B can be rerun with four read-only queries. Counts change daily as
-GitHub's index grows:
-
-```bash
-gh api "search/code?q=filename:SKILL.md&per_page=1" --jq '.total_count'
-gh api "search/code?q=filename:SKILL.md+size:3140..3140&per_page=1" --jq '.total_count'
-gh api "search/code?q=filename:SKILL.md+size:3140..3140&per_page=100&page=10" --jq '.items | length'
-gh api "search/code?q=filename:SKILL.md+size:3140..3140&per_page=100&page=11"   # refused: HTTP 422
-```
+| Frame, strata, sample sizes (III-A) | `build_working_set.py`, `rq1_tree_sample.py` | "Working dataset v1" (2026-11-03), "RQ1 tree-based sample: design" (2026-11-17) |
+| First-parent check, 1.35% (III-B) | `snapshot_commit_check.py` | "snapshot commit, first-parent check" (2026-12-15 and 2026-12-17) |
+| Sample estimates and Table I (IV-A, IV-B, IV-D) | `rq1_estimate.py`, `spread_checks.py` | The sets of checks of 2026-12-22, S1 to S21 |
+| Census figures (IV-A, IV-B) | `frame_census.py`, `census_report.py validate` and `estimate` | "Frame census" (2026-12-22) and its results (2026-12-23) |
+| Outside the frame (IV-B) | `frame_census.py run --outside 2000`, `census_report.py outside` | "Outside the frame" (2026-12-23) |
+| Loss by reuse, Fig. 1a (IV-C) | `census_report.py copies` | "Copies across repositories" (2026-12-23) |
+| Copying or file size (IV-C) | `spread_checks.py more` | S10 to S13 (2026-12-22) |
+| Search replay, Fig. 1b (IV-C) | `locate_loss.py` | "Locating the loss" (2026-12-22) and its results (2026-12-23) |
+| Names per repository (IV-D) | `census_report.py names` | "Census means of skill names" (2026-12-23) |
+| Mirrored skills from both sources (IV-E) | `spread_checks.py example`, `census_report.py names` and `reconcile` | S17 (2026-12-22), "Sample and census counts of names, reconciliation" (2026-12-23) |
+| Divergence classes and labels (IV-E) | `drift_check.py`, `drift_p1.py`, `labelling/drift-60/` | "Drift check: design" (2026-11-30), "Drift classes and labels on P1" (2026-12-22) |
+| Repair check (V) | `repair.py validate` | "Repair: validation on the cached trees" (2026-12-15) |
 
 ## Data handling
 
-Only public data and the documented GitHub REST API were used, within its rate limits. No committed file lists the
-sampled repositories, and `src/export_results.py` checks `results/` against every repository name in the dataset
-before it finishes. The committed calibration files contain the names and descriptions of the 180 labelled skill
-pairs, which are public front matter, and no skill bodies.
+We used only public data, read with git and the documented GitHub API within its rate limits. No file here lists
+repositories by name. `rebuilt_rows.csv.gz` and `results/per_repo_hashed.csv` identify a repository by a hash of
+its name, which is pseudonymous: GitSkills publishes the names, so anyone who holds it can reverse the hash. The
+label files hold an id, a label and the coder's notes. The calibration files also hold the names and descriptions
+of 180 pairs of skills. That text is public front matter, and one description mentions a repository. No file
+holds a skill body.
 
-## Reproduction feedback
+## License
 
-Another team's attempt to follow these instructions, and what was changed in response, is recorded in
-[`docs/reproduction-feedback.md`](docs/reproduction-feedback.md).
+The code and the files in this package are released under the MIT License (see `LICENSE`). GitSkills itself is not
+part of the package and keeps its own license.
